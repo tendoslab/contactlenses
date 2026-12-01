@@ -263,6 +263,18 @@ svg.cross text.sub { fill: var(--muted); }
 /* Progress: right / partly right / wrong as a stacked bar (unfilled = not tried) */
 .seg.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .seg.seg-4 button { font-size: .9rem; }
+.seg.seg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.seg.seg-5 button { font-size: .85rem; padding: .55rem .2rem; }
+@media (max-width: 520px) { .seg.seg-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Star a question to revisit */
+.star-btn { flex: none; border: 1px solid transparent; background: none; color: var(--muted); font-size: 1.35rem; line-height: 1; width: 2.2rem; height: 2.2rem; border-radius: 8px; cursor: pointer; display: inline-grid; place-items: center; }
+.star-btn:hover { border-color: var(--line); color: var(--warn); }
+.star-btn[aria-pressed="true"] { color: var(--warn); }
+.qhead { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.qhead h2, .qhead p { min-width: 0; }
+.qside { display: inline-flex; align-items: flex-start; gap: .3rem; }
+.star-row { justify-content: space-between; font-size: .92rem; }
+.star-ico { color: var(--warn); }
 .pbar { display: flex; height: .6rem; border-radius: 99px; overflow: hidden; background: var(--line); min-width: 0; }
 .pbar i { display: block; height: 100%; }
 .pbar .right { background: var(--good); }

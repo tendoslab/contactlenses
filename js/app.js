@@ -76,6 +76,16 @@
   }
   const needsWork = (r) => r === 'wrong' || r === 'part';
   const resPill = (r) => (r ? `<span class="pill ${RES[r].cls}">${RES[r].label}</span>` : '');
+  // Starred questions: flagged to revisit, kept apart from results (Clear progress leaves them alone).
+  if (!saved.star) saved.star = {};
+  const isStar = (k) => !!saved.star[k];
+  const starBtn = (k) => `<button type="button" class="star-btn" data-act="star" data-key="${esc(k)}" aria-pressed="${isStar(k)}" aria-label="Star this question to revisit" title="Star to revisit">${isStar(k) ? '★' : '☆'}</button>`;
+  function toggleStar(k) {
+    if (isStar(k)) delete saved.star[k]; else saved.star[k] = Date.now();
+    persist();
+    // Update in place so typed answers, scroll and open panels stay as they are.
+    document.querySelectorAll('.star-btn').forEach((b) => { if (b.dataset.key === k) { b.setAttribute('aria-pressed', isStar(k)); b.textContent = isStar(k) ? '★' : '☆'; } });
+  }
 
   // ------------------------------------------------------------------ helpers
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -157,6 +167,7 @@
     new: { label: 'Not tried', cases: 'cases you haven’t answered any question of yet', drill: 'questions you haven’t answered yet' },
     review: { label: 'Needs work', cases: 'cases with a question you got wrong or only partly right last time', drill: 'questions you got wrong or only partly right last time' },
     right: { label: 'Got right', cases: 'cases where every question was right last time', drill: 'questions you got right last time (check they’ve stuck)' },
+    starred: { label: '★ Starred', cases: 'cases with a question you starred to revisit', drill: 'questions you starred to revisit' },
   };
   const caseRes = (c) => c.steps.map((_, i) => resultOf(stepKey(c, i)));
   function poolHas(pool, rs) {
@@ -166,12 +177,14 @@
     return true;
   }
   function poolCases(pool = sim.pool) {
-    return CASES.filter((c) => sim.cats.has(c.cat) && casePasses(c) && poolHas(pool, caseRes(c)));
+    return CASES.filter((c) => sim.cats.has(c.cat) && casePasses(c)
+      && (pool === 'starred' ? c.steps.some((_, i) => isStar(stepKey(c, i))) : poolHas(pool, caseRes(c))));
   }
   function poolSteps(pool = sim.pool, topics = sim.topics) {
     const out = [];
     CASES.filter(casePasses).forEach((c) => c.steps.forEach((s, i) => {
-      if (topics.has(s.topic) && poolHas(pool, [resultOf(stepKey(c, i))])) out.push({ c, s: i });
+      const k = stepKey(c, i);
+      if (topics.has(s.topic) && (pool === 'starred' ? isStar(k) : poolHas(pool, [resultOf(k)]))) out.push({ c, s: i });
     }));
     return out;
   }
@@ -346,7 +359,7 @@
           </div>
           <div>
             <p class="label">Pool</p>
-            <div class="seg seg-4">
+            <div class="seg seg-5">
               ${Object.entries(POOLS).map(([p, o]) => `<button data-act="pool" data-v="${p}" aria-pressed="${sim.pool === p}" ${counts[p] || sim.pool === p ? '' : 'disabled'}>${o.label}<small>${counts[p]}</small></button>`).join('')}
             </div>
             <p class="muted" style="font-size:.88rem;margin:.45rem 0 0"><b>${POOLS[sim.pool].label}:</b> ${isCases ? POOLS[sim.pool].cases : POOLS[sim.pool].drill}.</p>
@@ -403,6 +416,7 @@
       <p class="muted" style="margin:0;font-size:.9rem">Your last answer to each of the ${steps.length} examiner questions${sim.source === 'all' ? '' : ' from this source'}. Topics you're weakest on come first: redo what's wrong or partly right before moving on to new questions.</p>
       ${resBar(all, steps.length)}
       <div class="rcs">${resCounts(all)}</div>
+      ${(() => { const n = poolSteps('starred', new Set(Object.keys(TOPICS))).length; return `<div class="row star-row"><span><span class="star-ico" aria-hidden="true">★</span> <b>${n}</b> starred question${n === 1 ? '' : 's'}${sim.source === 'all' ? '' : ' from this source'}. Tap ☆ on any question to flag it.</span>${n ? `<button class="chip" data-act="drill-starred">Drill starred</button>` : ''}</div>`; })()}
       <div class="prog-list">${rows.map((t) => `<div class="prog-row">
         <div><b>${esc(t.name)}</b><div class="rcs">${resCounts(t.n)}</div></div>
         ${resBar(t.n, t.total)}
@@ -490,7 +504,7 @@
         : '<button class="btn primary" data-act="reveal">Reveal model answer</button>'}`;
     }
     return `${progressBar()}<div class="qlayout">${recordPanel(c, st)}
-      <section class="card qcard"><h2>${esc(st.q)}</h2>${body}</section></div>`;
+      <section class="card qcard"><div class="qhead"><h2>${esc(st.q)}</h2>${starBtn(stepKey(c, it.s))}</div>${body}</section></div>`;
   }
 
   // Why a wrong option is wrong (st.why is keyed by option index; correct options have no entry).
@@ -534,7 +548,7 @@
     return `${progressBar()}<div class="qlayout">${recordPanel(c, st)}
       <section class="card qcard">
         <div class="verdict ${L.outcome}"><span class="mark" aria-hidden="true">${head[0]}</span><div><h2 style="margin:0">${head[1]}</h2><span class="muted mono">+${L.points} points</span></div></div>
-        <p class="muted" style="margin-bottom:1rem">${esc(st.q)}</p>
+        <div class="qhead"><p class="muted" style="margin-bottom:1rem">${esc(st.q)}</p>${starBtn(stepKey(c, it.s))}</div>
         ${quote ? `<div class="says"><span class="who">${esc(EXAMINER)}</span><p>${esc(quote)}</p></div>` : ''}
         ${detail}
         <div class="model" style="margin-top:1rem"><p class="label">Model answer</p>${st.model}</div>
@@ -551,7 +565,7 @@
     const item = (r, res) => {
       const st = r.c.steps[r.s];
       return `<details class="qitem ${res}"><summary><div><div class="qtext">${esc(st.q)}</div>
-        <div class="qmeta">${resPill(res)}${topicPill(st.topic)}<span class="pill">${esc(r.c.title)} · ${esc(st.phase)}</span></div></div><span class="muted" aria-hidden="true">▾</span></summary>
+        <div class="qmeta">${resPill(res)}${topicPill(st.topic)}<span class="pill">${esc(r.c.title)} · ${esc(st.phase)}</span></div></div><span class="qside">${starBtn(stepKey(r.c, r.s))}<span class="muted" aria-hidden="true">▾</span></span></summary>
         <div class="body">${correctAnswerHTML(st)}<div class="model"><p class="label">Model answer</p>${st.model}</div></div></details>`;
     };
     const group = (res, intro) => (groups[res].length ? `<section class="stack end-group">
@@ -589,8 +603,12 @@
     return items;
   }
   const bankStatus = (it) => resultOf(it.key);
-  const BANK_FILTERS = [['all', 'All questions'], ['review', 'Needs work (wrong + partly right)'], ['wrong', 'Wrong'], ['part', 'Partly right'], ['right', 'Right'], ['new', 'Not tried']];
-  const bankPasses = (st, f) => f === 'all' || (f === 'review' ? needsWork(st) : f === 'new' ? !st : st === f);
+  const BANK_FILTERS = [['all', 'All questions'], ['starred', '★ Starred'], ['review', 'Needs work (wrong + partly right)'], ['wrong', 'Wrong'], ['part', 'Partly right'], ['right', 'Right'], ['new', 'Not tried']];
+  const bankPasses = (it, f) => {
+    if (f === 'starred') return isStar(it.key);
+    const st = bankStatus(it);
+    return f === 'all' || (f === 'review' ? needsWork(st) : f === 'new' ? !st : st === f);
+  };
   function wrongOptionsHTML(st) {
     if (!st.why) return '';
     const items = Object.keys(st.why).map((oi) => `<li><span class="muted">${esc(st.options[oi])}</span>${whyNote(st, oi)}</li>`).join('');
@@ -609,18 +627,19 @@
     const all = bankItems();
     const ql = bank.q.trim().toLowerCase();
     const list = all.filter((it) => (bank.topic === 'all' || it.topic === bank.topic)
-      && bankPasses(bankStatus(it), bank.status)
+      && bankPasses(it, bank.status)
       && (!ql || (it.q + ' ' + it.model + ' ' + it.source).toLowerCase().includes(ql)));
     const counts = {};
     all.forEach((it) => { counts[it.topic] = (counts[it.topic] || 0) + 1; });
-    const inTopic = all.filter((it) => bank.topic === 'all' || it.topic === bank.topic).map(bankStatus);
+    const topicItems = all.filter((it) => bank.topic === 'all' || it.topic === bank.topic);
+    const inTopic = topicItems.map(bankStatus);
     view.innerHTML = `<div class="fade">
       <section class="hero"><div><p class="label">Question bank</p><h1>Every question, sorted by topic</h1>
-      <p>${all.length} questions: each examiner step from the oral cases plus the past-paper theory questions. Open one, answer it out loud, then check the model answer and mark how you did. Simulator and Ocumon answers are marked for you.</p></div></section>
+      <p>${all.length} questions: each examiner step from the oral cases plus the past-paper theory questions. Open one, answer it out loud, then check the model answer and mark how you did. Tap ☆ to star one to revisit. Simulator and Ocumon answers are marked for you.</p></div></section>
       <div class="toolbar">
         <input type="search" id="bank-q" placeholder="Search (e.g. Aldox, LARS, bitoric)" value="${esc(bank.q)}" aria-label="Search questions">
         <select id="bank-status" aria-label="Filter by status" style="width:auto">
-          ${BANK_FILTERS.map(([v, l]) => `<option value="${v}" ${bank.status === v ? 'selected' : ''}>${l} · ${inTopic.filter((r) => bankPasses(r, v)).length}</option>`).join('')}
+          ${BANK_FILTERS.map(([v, l]) => `<option value="${v}" ${bank.status === v ? 'selected' : ''}>${l} · ${topicItems.filter((it) => bankPasses(it, v)).length}</option>`).join('')}
         </select>
       </div>
       <div class="row" style="gap:.4rem;margin-bottom:1rem">
@@ -632,7 +651,7 @@
       <div class="stack" id="bank-list">${list.map((it) => {
         const stt = bankStatus(it);
         return `<details class="qitem ${stt}" data-key="${esc(it.key)}" ${bank.open.has(it.key) ? 'open' : ''}>
-          <summary><div><div class="qtext">${esc(it.q)}</div><div class="qmeta">${topicPill(it.topic)}<span class="pill">${esc(it.source)}</span>${resPill(stt)}</div></div><span class="muted" aria-hidden="true">▾</span></summary>
+          <summary><div><div class="qtext">${esc(it.q)}</div><div class="qmeta">${topicPill(it.topic)}<span class="pill">${esc(it.source)}</span>${resPill(stt)}</div></div><span class="qside">${starBtn(it.key)}<span class="muted" aria-hidden="true">▾</span></span></summary>
           <div class="body">${correctAnswerHTML(it.step)}<div class="model"><p class="label">Model answer</p>${it.model}</div>
           <div><p class="label">How did you do?</p><div class="row"><button class="btn" data-act="bank-mark" data-v="10" data-key="${esc(it.key)}" aria-pressed="${stt === 'right'}">Right</button><button class="btn" data-act="bank-mark" data-v="5" data-key="${esc(it.key)}" aria-pressed="${stt === 'part'}">Partly right</button><button class="btn" data-act="bank-mark" data-v="0" data-key="${esc(it.key)}" aria-pressed="${stt === 'wrong'}">Wrong</button></div></div></div>
         </details>`;
@@ -1925,8 +1944,12 @@
   const MIN = 60000, DAY = 86400000;
   const STEPS = [1, 10], RELEARN = [10], LEARN_AHEAD = 20 * MIN;
   const DEFAULT_EXAM = '2026-12-10';
-  let srs = { c: {}, newPerDay: 30, exam: DEFAULT_EXAM, decks: null, day: { d: '', n: 0, r: 0 }, mine: [] };
+  let srs = { c: {}, newPerDay: null, exam: DEFAULT_EXAM, decks: null, day: { d: '', n: 0, r: 0 }, mine: [] };
   try { const s = JSON.parse(localStorage.getItem(SRS_KEY)); if (isMap(s)) srs = Object.assign(srs, s); } catch (e) { /* storage unavailable */ }
+  // newPerDay: null = no daily limit on new cards (the default), or a number to pace yourself.
+  // Saves from before the limit was optional all carry the old default of 30, so they start unlimited too.
+  if (!srs.limitV) { srs.newPerDay = null; srs.limitV = 2; }
+  const limited = () => typeof srs.newPerDay === 'number';
   if (!isMap(srs.c)) srs.c = {};
   if (!Array.isArray(srs.mine)) srs.mine = [];
   const srsSave = () => { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) { /* ignore */ } };
@@ -2005,7 +2028,7 @@
     learn.sort(by); ahead.sort(by); rev.sort(by);
     const weak = new Set(weakDecks());
     fresh.sort((a, b) => (weak.has(b.deck) ? 1 : 0) - (weak.has(a.deck) ? 1 : 0));
-    const newLeft = Math.max(0, srs.newPerDay - srs.day.n);
+    const newLeft = limited() ? Math.max(0, srs.newPerDay - srs.day.n) : fresh.length;
     return { learn, ahead, rev, fresh: fresh.slice(0, newLeft), freshAll: fresh.length, cards };
   }
   function nextCard() {
@@ -2026,6 +2049,11 @@
     if (d === 0) return '<b>Exam today.</b> Good luck. A light read of the weak-spot notes beats new cards now.';
     return `<b>${d} day${d === 1 ? '' : 's'}</b> to your exam on ${fmtDate(examDay())}. No review is scheduled past ${fmtDate(examDay() - DAY)}.`;
   }
+  // New cards a day that meets every selected card with a few days left before the exam.
+  function suggestPace() {
+    const sel = selDecks(), unseen = allCards().filter((c) => sel.has(c.deck) && !srs.c[c.id]).length, dl = daysLeft();
+    return dl !== null && dl > 1 ? Math.ceil(unseen / Math.max(1, dl - 2)) : unseen || 20;
+  }
   function renderCards() {
     if (fc.mode === 'study') return renderStudy();
     if (fc.mode === 'cram') return renderCram();
@@ -2035,7 +2063,7 @@
     const s = deckStats(q.cards);
     const dl = daysLeft();
     const unseen = s.fresh;
-    const suggest = dl !== null && dl > 1 ? Math.ceil(unseen / Math.max(1, dl - 2)) : unseen;
+    const suggest = suggestPace();
     const dueNow = q.learn.length + q.rev.length + q.fresh.length;
     const nextDue = (() => {
       const ts = q.cards.map((c) => srs.c[c.id]).filter(Boolean).map((st) => st.due).filter((t) => t > Date.now());
@@ -2065,8 +2093,10 @@
       <section class="card stack">
         <h2 style="font-size:1.2rem">Your plan</h2>
         <p style="margin:0">${s.total} cards selected: <b>${unseen}</b> not seen yet, ${s.learn + s.young} still learning, ${s.known} known (interval 4 days or more).</p>
-        ${dl !== null && dl > 0 && unseen ? `<p style="margin:0">To meet every card in these decks with a few days left to review them, learn about <b>${suggest} new a day</b>.${suggest !== srs.newPerDay ? ` <button class="linkbtn" data-act="fc-newday" data-v="${suggest}">Use ${suggest} a day</button>` : ''}</p>` : ''}
-        <label class="row" style="gap:.5rem">New cards a day <input type="number" id="srs-new" min="0" max="500" value="${srs.newPerDay}" style="width:5.5rem"> <span class="muted">(${srs.day.n} learned today)</span></label>
+        ${dl !== null && dl > 0 && unseen ? `<p style="margin:0">To meet every card in these decks with a few days left to review them, learn about <b>${suggest} new a day</b>.${limited() && suggest !== srs.newPerDay ? ` <button class="linkbtn" data-act="fc-newday" data-v="${suggest}">Use ${suggest} a day</button>` : ''}</p>` : ''}
+        <div class="row" style="gap:.5rem"><label class="row" style="gap:.4rem"><input type="checkbox" id="srs-limit" ${limited() ? 'checked' : ''}> Limit new cards a day</label>
+          ${limited() ? `<input type="number" id="srs-new" min="0" max="500" value="${srs.newPerDay}" style="width:5.5rem" aria-label="New cards a day">` : ''}
+          <span class="muted">(${srs.day.n} learned today${limited() ? '' : ', no limit'})</span></div>
         <div><p class="label" style="margin-bottom:.3rem">Reviews coming up</p>
           <div class="fc-fore">${fore.map((f, i) => `<div title="${f.n} on ${fmtDate(f.a)}"><span style="height:${Math.round((f.n / fmax) * 100)}%"></span><small>${i === 0 ? 'Today' : new Date(f.a).toLocaleDateString(undefined, { weekday: 'narrow' })}</small><b>${f.n}</b></div>`).join('')}</div></div>
       </section>
@@ -2097,6 +2127,7 @@
         <li>After that each <b>Good</b> multiplies the gap by the card's ease (starts at 2.5×). <b>Hard</b> grows it only 1.2× and lowers the ease; <b>Easy</b> grows it more and raises the ease.</li>
         <li><b>Again</b> on a review is a lapse: the card comes back in 10 minutes, its ease drops, and its interval shrinks.</li>
         <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first.</li>
+        <li>There's no daily cap on new cards unless you tick <b>Limit new cards a day</b>. Study as many as you like; new cards are mixed in between reviews.</li>
         <li>Keys: <kbd>Space</kbd> to flip, then <kbd>1</kbd> Again, <kbd>2</kbd> Hard, <kbd>3</kbd> Good (or <kbd>Space</kbd>), <kbd>4</kbd> Easy.</li>
         <li>Progress is saved in this browser only. <button class="linkbtn" data-act="fc-reset">Reset all card progress</button></li>
       </ul></details>
@@ -2184,7 +2215,7 @@
   }
   function navBadge() {
     const b = document.getElementById('fc-badge'); if (!b) return;
-    const q = studyQueue(), n = q.learn.length + q.rev.length + q.fresh.length;
+    const q = studyQueue(), n = q.learn.length + q.rev.length + (limited() ? q.fresh.length : 0);
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
   }
   function fcGoStudy(decks) {
@@ -2244,6 +2275,7 @@
   document.addEventListener('change', (ev) => {
     const id = ev.target.id;
     if (id === 'srs-exam') { srs.exam = ev.target.value; srsSave(); renderCards(); }
+    else if (id === 'srs-limit') { srs.newPerDay = ev.target.checked ? Math.max(1, Math.min(500, suggestPace())) : null; srsSave(); renderCards(); navBadge(); }
     else if (id === 'srs-new') { srs.newPerDay = Math.max(0, Math.min(500, Math.round(Number(ev.target.value) || 0))); srsSave(); renderCards(); navBadge(); }
   });
 
@@ -2310,6 +2342,8 @@
       case 'restart': sim.view = 'start'; sim.count = 0; renderSim(); break;
       case 'bank-topic': bank.topic = v; renderBank(); break;
       case 'bank-mark': setResult(b.dataset.key, Number(v)); persist(); bank.open.add(b.dataset.key); renderBank(); break;
+      case 'star': ev.preventDefault(); toggleStar(b.dataset.key); break;
+      case 'drill-starred': startSession(shuffled(poolSteps('starred', new Set(Object.keys(TOPICS)))), 'drill'); break;
       case 'drill-topic': startSession(shuffled(poolSteps(b.dataset.pool, new Set([v]))).slice(0, 15), 'drill'); break;
       case 'redo': startSession(sim.results.filter((r) => r.points < PTS).map((r) => ({ c: r.c, s: r.s })), 'drill'); break;
       case 'clear-progress':
