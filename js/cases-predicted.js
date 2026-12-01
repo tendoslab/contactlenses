@@ -1,4 +1,4 @@
-/* Predicted cases for the rest of the 2026 orals week (Wednesday and Thursday), written on Tuesday night.
+/* Predicted cases written on the Tuesday night of the 2026 orals week, for Wednesday and Thursday (now kept as extra practice).
  * NOT questions anyone has been asked yet. They're built from Lily's patterns on Monday and Tuesday:
  *   - she reuses a spectacle Rx with the signs flipped (Mon +5.00/-2.00x145 → Mon pm -5.00/-2.00x145;
  *     Tue +6.00/-1.00x120 → Tue -6.00/-1.00x120), so the two unflipped Monday Rxs are the likeliest next ones;
@@ -10,7 +10,7 @@ window.CASES = window.CASES || [];
 
 window.CASES.push(
   {
-    id: 'pred-hyperope-presbyope-toric', cat: 'presbyopia', source: 'Predicted · Wed/Thu 2026', title: 'Low hyperope with -2.25 DC turning presbyopic',
+    id: 'pred-hyperope-presbyope-toric', cat: 'presbyopia', source: 'Predicted · Mon/Tue 2026 patterns', title: 'Low hyperope with -2.25 DC turning presbyopic',
     theme: 'Monday\'s Rx flipped to plus · MyDay toric · hyperopes in CLs · monovision with torics · toric multifocal · LARS one clock hour',
     patient: '45 y/o accountant. Full-time specs wearer, never worn CLs, wants them for work and weekends. Starting to hold menus further away.',
     spec: { R: [3.0, -2.25, 130], L: [2.0, -2.25, 180] },
@@ -131,7 +131,7 @@ window.CASES.push(
   },
 
   {
-    id: 'pred-mixed-hyperope-ew', cat: 'ew', source: 'Predicted · Wed/Thu 2026', title: 'High-cyl hyperope on night shifts wants to sleep in lenses',
+    id: 'pred-mixed-hyperope-ew', cat: 'ew', source: 'Predicted · Mon/Tue 2026 patterns', title: 'High-cyl hyperope on night shifts wants to sleep in lenses',
     theme: 'Monday 5pm Rx flipped to plus · MyDay with spherical equivalent vs Biofinity XR · extended wear · overnight Dk/t · CLARE, CLPU and MK',
     patient: '28 y/o ICU nurse on rotating 12-hour shifts. First-time wearer. Asks if she can nap or sleep in her lenses between shifts.',
     spec: { R: [5.0, -2.0, 135], L: [2.0, -3.0, 110] },
@@ -238,7 +238,7 @@ window.CASES.push(
   },
 
   {
-    id: 'pred-rgp-day-bitoric', cat: 'rgp', source: 'Predicted · Wed/Thu 2026', title: 'RGP day: 3 D of corneal toricity',
+    id: 'pred-rgp-day-bitoric', cat: 'rgp', source: 'Predicted · Mon/Tue 2026 patterns', title: 'RGP day: 3 D of corneal toricity',
     theme: 'Soft vs RGP · what you need for an RGP fit · spherical RGP rocks · SPE bitoric and tear lens maths · fluorescein patterns · 3 & 9 staining · RGP care',
     patient: '26 y/o graphic designer. Soft torics never gave clear vision and the marking swung. Ks: R 42.00 @ 180 / 45.00 @ 90.',
     findings: 'RE Ks 42.00 D @ 180 / 45.00 D @ 90 (3.00 D with-the-rule corneal toricity). HVID 11.8 mm. Normal lid tension.',

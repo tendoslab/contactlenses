@@ -58,6 +58,8 @@
   // Your last result on each question: 'right' (full marks), 'part' (half marks) or 'wrong' (none); '' = not tried.
   // saved.missed (anything under full marks) and saved.seen are kept in step for Ocumon.
   if (!saved.res) saved.res = {};
+  // When each question was last answered (the Clear Eye tab grows new vessels on topics left alone).
+  if (!saved.when) saved.when = {};
   const RES = { right: { label: 'Right', cls: 'good' }, part: { label: 'Partly right', cls: 'warn' }, wrong: { label: 'Wrong', cls: 'bad' }, '': { label: 'Not tried', cls: '' } };
   const RES_ORDER = ['wrong', 'part', 'right', ''];
   function resultOf(k) {
@@ -70,6 +72,7 @@
   }
   function setResult(k, points) {
     saved.seen[k] = 1;
+    saved.when[k] = Date.now();
     saved.res[k] = points >= PTS ? 'right' : points > 0 ? 'part' : 'wrong';
     if (points < PTS) saved.missed[k] = 1; else delete saved.missed[k];
     delete saved.bank[k];
@@ -152,14 +155,16 @@
   const sim = {
     view: 'start', mode: 'cases',
     cats: new Set(Object.keys(CATS)), topics: new Set(Object.keys(TOPICS)),
-    source: 'all', pool: 'all', count: 0,
+    sources: new Set(['2026', '2025', '2022', 'notes', 'pred']), pool: 'all', count: 0,
     items: [], i: 0, score: 0, max: 0, results: [],
     perm: null, picked: new Set(), last: null,
   };
 
-  const casePasses = (c) => sim.source === 'all'
-    || (sim.source === 'notes' ? !/^(20\d\d|Predicted)/.test(c.source)
-      : sim.source === 'pred' ? c.source.startsWith('Predicted') : c.source.startsWith(sim.source));
+  // Sources are tick boxes: any mix of the past orals, the notes and the predicted cases.
+  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2022', '2022 orals'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted']];
+  const sourceOf = (c) => (c.source.startsWith('Predicted') ? 'pred' : /^20\d\d/.test(c.source) ? c.source.slice(0, 4) : 'notes');
+  const allSources = () => sim.sources.size === SOURCES.length;
+  const casePasses = (c) => sim.sources.has(sourceOf(c));
   // Pools, by your last result on each question. A case is "not tried" until you answer any of it,
   // "needs work" while any question in it was wrong or partly right, and "got right" once every question is.
   const POOLS = {
@@ -352,9 +357,10 @@
             </div>
           </div>
           <div>
-            <p class="label">Source</p>
+            <p class="label">Sources <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· tap to tick or untick</span></p>
             <div class="row" style="gap:.4rem">
-              ${[['all', 'All sources'], ['2026', '2026 orals'], ['2025', '2025 orals'], ['2022', '2022 orals'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted (Wed/Thu)']].map(([s, label]) => `<button class="chip" data-act="source" data-v="${s}" aria-pressed="${sim.source === s}">${label}</button>`).join('')}
+              ${SOURCES.map(([s, label]) => { const n = CASES.filter((c) => sourceOf(c) === s).length; return `<button class="chip src-chip" data-act="source" data-v="${s}" aria-pressed="${sim.sources.has(s)}"><span class="tick" aria-hidden="true">${sim.sources.has(s) ? '✓' : ''}</span>${label} <small>${n}</small></button>`; }).join('')}
+              <button class="chip" data-act="source-all" ${allSources() ? 'disabled' : ''}>All</button><button class="chip" data-act="source-none" ${sim.sources.size ? '' : 'disabled'}>None</button>
             </div>
           </div>
           <div>
@@ -413,10 +419,10 @@
     return `<section class="card stack" style="margin-top:1.5rem" aria-labelledby="prog-h">
       <div class="row" style="justify-content:space-between"><h2 id="prog-h" style="font-size:1.15rem">Your progress</h2>
         <button class="chip" data-act="clear-progress">Clear progress</button></div>
-      <p class="muted" style="margin:0;font-size:.9rem">Your last answer to each of the ${steps.length} examiner questions${sim.source === 'all' ? '' : ' from this source'}. Topics you're weakest on come first: redo what's wrong or partly right before moving on to new questions.</p>
+      <p class="muted" style="margin:0;font-size:.9rem">Your last answer to each of the ${steps.length} examiner questions${allSources() ? '' : ' from the sources you ticked'}. Topics you're weakest on come first: redo what's wrong or partly right before moving on to new questions.</p>
       ${resBar(all, steps.length)}
       <div class="rcs">${resCounts(all)}</div>
-      ${(() => { const n = poolSteps('starred', new Set(Object.keys(TOPICS))).length; return `<div class="row star-row"><span><span class="star-ico" aria-hidden="true">★</span> <b>${n}</b> starred question${n === 1 ? '' : 's'}${sim.source === 'all' ? '' : ' from this source'}. Tap ☆ on any question to flag it.</span>${n ? `<button class="chip" data-act="drill-starred">Drill starred</button>` : ''}</div>`; })()}
+      ${(() => { const n = poolSteps('starred', new Set(Object.keys(TOPICS))).length; return `<div class="row star-row"><span><span class="star-ico" aria-hidden="true">★</span> <b>${n}</b> starred question${n === 1 ? '' : 's'}${allSources() ? '' : ' from these sources'}. Tap ☆ on any question to flag it.</span>${n ? `<button class="chip" data-act="drill-starred">Drill starred</button>` : ''}</div>`; })()}
       <div class="prog-list">${rows.map((t) => `<div class="prog-row">
         <div><b>${esc(t.name)}</b><div class="rcs">${resCounts(t.n)}</div></div>
         ${resBar(t.n, t.total)}
@@ -2291,6 +2297,7 @@
     else if (r === 'mon') monRender();
     else if (r === 'notes') renderNotes();
     else if (r === 'cards') renderCards();
+    else if (r === 'eye' && window.EyeTab) window.EyeTab.render();
     else renderSim();
     if (r !== 'mon') introSeen = null; // coming back to Ocumon plays the battle intro again
     monChip();
@@ -2320,7 +2327,9 @@
       case 'all-cats': (sim.mode === 'cases' ? Object.keys(CATS) : Object.keys(TOPICS)).forEach((k) => (sim.mode === 'cases' ? sim.cats : sim.topics).add(k)); sim.count = 0; renderSim(); break;
       case 'no-cats': (sim.mode === 'cases' ? sim.cats : sim.topics).clear(); sim.count = 0; renderSim(); break;
       case 'mode': sim.mode = v; sim.pool = 'all'; sim.count = 0; renderSim(); break;
-      case 'source': sim.source = v; sim.count = 0; renderSim(); break;
+      case 'source': sim.sources.has(v) ? sim.sources.delete(v) : sim.sources.add(v); sim.count = 0; renderSim(); break;
+      case 'source-all': SOURCES.forEach(([k]) => sim.sources.add(k)); sim.count = 0; renderSim(); break;
+      case 'source-none': sim.sources.clear(); sim.count = 0; renderSim(); break;
       case 'pool': sim.pool = v; sim.count = 0; renderSim(); break;
       case 'count': sim.count = Math.max(1, Math.min(poolSize(), sim.count + Number(v))); renderSim(); break;
       case 'count-max': sim.count = poolSize(); renderSim(); break;
@@ -2348,7 +2357,7 @@
       case 'redo': startSession(sim.results.filter((r) => r.points < PTS).map((r) => ({ c: r.c, s: r.s })), 'drill'); break;
       case 'clear-progress':
         if (confirm('Clear your right / partly right / wrong marks on every question? Ocumon partners and the Ocudex are kept.')) {
-          saved.res = {}; saved.missed = {}; saved.seen = {}; saved.done = {}; saved.bank = {}; persist(); renderSim();
+          saved.res = {}; saved.missed = {}; saved.seen = {}; saved.done = {}; saved.bank = {}; saved.when = {}; persist(); renderSim();
         }
         break;
       case 'drill-new': newDrill(); break;
@@ -2384,7 +2393,7 @@
         try { localStorage.setItem(STORE_KEY + ':theme', root.dataset.theme); } catch (e) { /* ignore */ }
         break;
       }
-      default: fcAct(act, v, b); break;
+      default: if (act.startsWith('eye-') && window.EyeTab) window.EyeTab.act(act, v, b); else fcAct(act, v, b); break;
     }
   });
   // Remember what's typed so a re-render (tab switch, reveal, reload) doesn't wipe it.
@@ -2393,7 +2402,7 @@
     if (!id || !('value' in el)) return;
     if (KEEP.test(id)) { fields[id] = el.value; try { localStorage.setItem(FIELDS_KEY, JSON.stringify(fields)); } catch (e) { /* ignore */ } }
     else if (id.startsWith('d-')) lab.typed[id.slice(2)] = el.value;
-    else if (location.hash !== '#mon' && sim.view === 'question' && /^(rx-|m-|open-notes$)/.test(id)) sim.draft[id] = el.value;
+    else if (!/^#(mon|eye)$/.test(location.hash) && sim.view === 'question' && /^(rx-|m-|open-notes$)/.test(id)) sim.draft[id] = el.value;
   }
   document.addEventListener('input', (ev) => {
     remember(ev.target);
@@ -2416,10 +2425,16 @@
     if (d.classList && d.classList.contains('qitem')) { d.open ? bank.open.add(d.dataset.key) : bank.open.delete(d.dataset.key); }
   }, true);
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter' && location.hash !== '#mon' && sim.view === 'question' && ev.target.matches && ev.target.matches('.rxgrid input')) { ev.preventDefault(); submit(); }
+    if (ev.key === 'Enter' && !/^#(mon|eye)$/.test(location.hash) && sim.view === 'question' && ev.target.matches && ev.target.matches('.rxgrid input')) { ev.preventDefault(); submit(); }
     if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('#drill input')) { ev.preventDefault(); checkDrill(); }
   });
 
   try { const t = localStorage.getItem(STORE_KEY + ':theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* ignore */ }
+  // What the Clear Eye tab (js/eye.js) reads and writes: the same results store as everything else.
+  window.CLLAB = {
+    TOPICS, TOPIC_HUE, CASES, PTS, esc, shuffled, range, stepKey, resultOf, setResult, persist,
+    saved: () => saved, when: (k) => saved.when[k] || 0, starBtn, topicPill, padHTML, rxInputHTML, rxCheck, rxDetailHTML,
+    resBar, resCounts, today, daysLeft, srs: () => srs, allCards,
+  };
   route();
 })();
