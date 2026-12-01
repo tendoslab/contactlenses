@@ -1886,6 +1886,367 @@
     else if ((hunt.last || hunt.finished) && ev.key === 'Enter' && ev.target.tagName !== 'BUTTON') { ev.preventDefault(); huntNext(); }
   });
 
+  // ------------------------------------------------------------------ study notes
+  const NOTE_LIST = typeof NOTES !== 'undefined' ? NOTES : [];
+  const notesView = { q: '' };
+  function renderNotes() {
+    const q = notesView.q.trim().toLowerCase();
+    const strip = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').toLowerCase();
+    const shown = NOTE_LIST.filter((n) => !q || n.title.toLowerCase().includes(q) || strip(n.html).includes(q));
+    const deckCount = (d) => allCards().filter((c) => c.deck === d).length;
+    view.innerHTML = `<div class="fade">
+    <section class="hero"><div><p class="label">Study notes</p><h1>The oral on one page</h1>
+    <p>Everything the cases test, written the way you'd say it in the room: grouped lists, a named lens with its numbers, and a reason for each choice. Your weak spots come first. Each section has a flashcard deck to lock it in.</p></div></section>
+    <div class="note-weak card">
+      <p class="label" style="color:var(--bad)">Weak spots: start here</p>
+      <div class="row" style="gap:.5rem">${NOTE_LIST.filter((n) => n.weak).map((n) => `<button class="btn" data-act="notes-go" data-v="${n.id}">${esc(n.title)}</button>`).join('')}
+      <button class="btn" data-act="notes-go" data-v="ew">Extended wear in detail</button></div>
+    </div>
+    <div class="toolbar" style="margin-top:1rem">
+      <input type="search" id="notes-q" placeholder="Find in the notes (e.g. PureMoist, SEAL, LARS)" value="${esc(notesView.q)}" aria-label="Find in the notes" style="max-width:26rem">
+    </div>
+    <nav class="row note-toc" aria-label="Sections" style="gap:.4rem;margin-bottom:1.2rem">${shown.map((n) => `<button class="chip" data-act="notes-go" data-v="${n.id}">${n.weak ? '★ ' : ''}${esc(n.title)}</button>`).join('')}</nav>
+    <div class="stack">${shown.map((n) => `<article class="card note${n.weak ? ' note-is-weak' : ''}" id="note-${n.id}">
+      <div class="row" style="justify-content:space-between;gap:.5rem;margin-bottom:.6rem"><h2>${esc(n.title)}</h2>${n.weak ? '<span class="pill bad">Weak spot</span>' : ''}</div>
+      <div class="note-body">${n.html}</div>
+      ${n.deck ? `<div class="row note-foot"><span class="muted">${deckCount(n.deck)} flashcards in <b>${esc(CARD_DECKS[n.deck].name)}</b></span>
+        <button class="btn primary" data-act="fc-deck-study" data-v="${n.deck}">Study this deck</button>
+        <button class="btn" data-act="fc-deck-cram" data-v="${n.deck}">Cram it now</button></div>` : ''}
+    </article>`).join('') || '<p class="muted">Nothing matches.</p>'}</div>
+    </div>`;
+  }
+
+  // ------------------------------------------------------------------ flashcards (Anki-style spaced repetition)
+  // Scheduling follows Anki's SM-2 defaults: new cards go through learning steps (1 min, 10 min), then graduate
+  // to 1 day (or 4 days on Easy); each review multiplies the interval by the card's ease (starts 2.5; Again −0.20,
+  // Hard −0.15, Easy +0.15, floor 1.3). A lapse sends the card back through a 10 min relearning step.
+  // With an exam date set, no interval runs past the day before the exam, so every card comes back in time.
+  const SRS_KEY = STORE_KEY + ':srs';
+  const MIN = 60000, DAY = 86400000;
+  const STEPS = [1, 10], RELEARN = [10], LEARN_AHEAD = 20 * MIN;
+  const DEFAULT_EXAM = '2026-12-10';
+  let srs = { c: {}, newPerDay: 30, exam: DEFAULT_EXAM, decks: null, day: { d: '', n: 0, r: 0 }, mine: [] };
+  try { const s = JSON.parse(localStorage.getItem(SRS_KEY)); if (isMap(s)) srs = Object.assign(srs, s); } catch (e) { /* storage unavailable */ }
+  if (!isMap(srs.c)) srs.c = {};
+  if (!Array.isArray(srs.mine)) srs.mine = [];
+  const srsSave = () => { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) { /* ignore */ } };
+  const hashId = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
+  let cardCache = null;
+  function allCards() {
+    if (!cardCache) {
+      const base = typeof CARDS !== 'undefined' ? CARDS : [];
+      const facts = (typeof FACTCHECK !== 'undefined' ? FACTCHECK : []).map((f) => ({
+        id: 'fc-' + hashId(f.claim), deck: 'facts',
+        f: `True or not? A student said: "${esc(f.claim)}"`, b: `<b>${esc(f.verdict)}.</b> ${esc(f.fix)}`,
+      }));
+      cardCache = base.concat(facts);
+    }
+    return cardCache.concat(srs.mine.map((m) => ({ id: m.id, deck: 'mine', f: nl2br(m.f), b: nl2br(m.b), own: true })));
+  }
+  const deckIds = () => Object.keys(CARD_DECKS).filter((d) => d !== 'mine' || srs.mine.length);
+  const weakDecks = () => Object.keys(CARD_DECKS).filter((d) => CARD_DECKS[d].weak);
+  const selDecks = () => new Set(Array.isArray(srs.decks) ? srs.decks : deckIds());
+  const dayStart = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const examDay = () => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(srs.exam || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null; };
+  const daysLeft = () => { const e = examDay(); return e === null ? null : Math.round((e - dayStart(Date.now())) / DAY); };
+  const maxIvl = () => { const d = daysLeft(); return d !== null && d >= 1 ? Math.max(1, d - 1) : 36500; };
+  function rollDay() { const t = today(); if (srs.day.d !== t) srs.day = { d: t, n: 0, r: 0 }; }
+
+  function nextState(prev, g, now = Date.now()) {
+    const st = Object.assign({ s: 'new', step: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0 }, prev || {});
+    const cap = maxIvl();
+    const graduate = (ivl) => { st.s = 'review'; st.step = 0; st.ivl = Math.max(1, Math.min(Math.round(ivl), cap)); st.due = dayStart(now) + st.ivl * DAY; };
+    if (st.s === 'review') {
+      if (g === 1) { st.lapses++; st.ease = Math.max(1.3, st.ease - 0.2); st.s = 'relearn'; st.step = 0; st.ivl = Math.max(1, Math.floor(st.ivl * 0.3)); st.due = now + RELEARN[0] * MIN; }
+      else if (g === 2) { st.ease = Math.max(1.3, st.ease - 0.15); graduate(Math.max(st.ivl + 1, st.ivl * 1.2)); }
+      else if (g === 3) graduate(Math.max(st.ivl + 1, st.ivl * st.ease));
+      else { st.ease += 0.15; graduate(Math.max(st.ivl + 2, st.ivl * st.ease * 1.3)); }
+    } else {
+      const relearn = st.s === 'relearn';
+      const steps = relearn ? RELEARN : STEPS;
+      if (st.s === 'new') st.s = 'learn';
+      if (g === 1) { st.step = 0; st.due = now + steps[0] * MIN; }
+      else if (g === 2) st.due = now + (st.step === 0 && steps.length > 1 ? (steps[0] + steps[1]) / 2 : steps[st.step]) * MIN;
+      else if (g === 3) { st.step++; if (st.step >= steps.length) graduate(relearn ? Math.max(1, st.ivl) : 1); else st.due = now + steps[st.step] * MIN; }
+      else graduate(relearn ? Math.max(1, st.ivl) + 1 : 4);
+    }
+    st.reps++; st.last = now;
+    return st;
+  }
+  function ivlLabel(st, now = Date.now()) {
+    const ms = st.due - now;
+    if (st.s !== 'review') return ms < 60 * MIN ? `${Math.max(1, Math.round(ms / MIN))}m` : `${Math.round(ms / (60 * MIN))}h`;
+    return `${st.ivl}d`;
+  }
+  function deckStats(cards) {
+    const now = Date.now(), endToday = dayStart(now) + DAY;
+    const o = { total: cards.length, fresh: 0, learn: 0, due: 0, known: 0, young: 0 };
+    cards.forEach((c) => {
+      const st = srs.c[c.id];
+      if (!st) o.fresh++;
+      else if (st.s !== 'review') { o.learn++; if (st.due < endToday) o.due++; }
+      else { if (st.due <= now) o.due++; if (st.ivl >= 4) o.known++; else o.young++; }
+    });
+    return o;
+  }
+  function studyQueue() {
+    rollDay();
+    const now = Date.now(), sel = selDecks();
+    const cards = allCards().filter((c) => sel.has(c.deck));
+    const learn = [], ahead = [], rev = [], fresh = [];
+    cards.forEach((c) => {
+      const st = srs.c[c.id];
+      if (!st) fresh.push(c);
+      else if (st.s !== 'review') (st.due <= now ? learn : st.due <= now + LEARN_AHEAD ? ahead : null)?.push(c);
+      else if (st.due <= now) rev.push(c);
+    });
+    const by = (a, b) => srs.c[a.id].due - srs.c[b.id].due;
+    learn.sort(by); ahead.sort(by); rev.sort(by);
+    const weak = new Set(weakDecks());
+    fresh.sort((a, b) => (weak.has(b.deck) ? 1 : 0) - (weak.has(a.deck) ? 1 : 0));
+    const newLeft = Math.max(0, srs.newPerDay - srs.day.n);
+    return { learn, ahead, rev, fresh: fresh.slice(0, newLeft), freshAll: fresh.length, cards };
+  }
+  function nextCard() {
+    const q = studyQueue();
+    // Learning cards that are due come first, then reviews, mixing in a new card every few reviews, then
+    // learning cards due in the next 20 minutes (Anki's "learn ahead" limit).
+    if (q.learn.length) return q.learn[0];
+    if (q.rev.length && q.fresh.length) return ((srs.day.n + srs.day.r) % 4 === 3) ? q.fresh[0] : q.rev[0];
+    return q.rev[0] || q.fresh[0] || q.ahead[0] || null;
+  }
+
+  const fc = { mode: 'home', cur: null, shown: false, cram: [], cramDone: 0, q: '', adding: false };
+  const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  function examLine() {
+    const d = daysLeft();
+    if (d === null) return 'No exam date set.';
+    if (d < 0) return `Exam date ${fmtDate(examDay())} has passed. Set the next one to keep reviews before it.`;
+    if (d === 0) return '<b>Exam today.</b> Good luck. A light read of the weak-spot notes beats new cards now.';
+    return `<b>${d} day${d === 1 ? '' : 's'}</b> to your exam on ${fmtDate(examDay())}. No review is scheduled past ${fmtDate(examDay() - DAY)}.`;
+  }
+  function renderCards() {
+    if (fc.mode === 'study') return renderStudy();
+    if (fc.mode === 'cram') return renderCram();
+    if (fc.mode === 'browse') return renderBrowse();
+    rollDay();
+    const sel = selDecks(), q = studyQueue();
+    const s = deckStats(q.cards);
+    const dl = daysLeft();
+    const unseen = s.fresh;
+    const suggest = dl !== null && dl > 1 ? Math.ceil(unseen / Math.max(1, dl - 2)) : unseen;
+    const dueNow = q.learn.length + q.rev.length + q.fresh.length;
+    const nextDue = (() => {
+      const ts = q.cards.map((c) => srs.c[c.id]).filter(Boolean).map((st) => st.due).filter((t) => t > Date.now());
+      return ts.length ? Math.min(...ts) : null;
+    })();
+    // Reviews per day from now until the exam (or 7 days).
+    const horizon = Math.max(1, Math.min(dl !== null && dl > 0 ? dl : 7, 14));
+    const fore = range(horizon).map((i) => {
+      const a = dayStart(Date.now()) + i * DAY, b = a + DAY;
+      return { a, n: q.cards.filter((c) => { const st = srs.c[c.id]; return st && st.due >= (i ? a : 0) && st.due < b; }).length };
+    });
+    const fmax = Math.max(1, ...fore.map((f) => f.n));
+    view.innerHTML = `<div class="fade">
+    <section class="hero"><div><p class="label">Flashcards · spaced repetition</p><h1>Little and often, until the exam</h1>
+    <p>Anki-style cards. Say the answer out loud, flip, then grade yourself honestly: <b>Again</b> if you missed anything important, <b>Hard</b> if you got there slowly, <b>Good</b> if you had it, <b>Easy</b> if it was instant. The cards you miss come back sooner.</p></div></section>
+    <div class="grid-2">
+      <section class="card stack">
+        <div class="row" style="justify-content:space-between"><h2 style="font-size:1.2rem">Today</h2>
+          <label class="row" style="gap:.4rem;font-size:.9rem">Exam date <input type="date" id="srs-exam" value="${esc(srs.exam || '')}" style="width:auto"></label></div>
+        <p style="margin:0">${examLine()}</p>
+        <div class="fc-counts"><span class="fc-n new">${q.fresh.length}<small>new</small></span><span class="fc-n learn">${q.learn.length + q.ahead.length}<small>learning</small></span><span class="fc-n rev">${q.rev.length}<small>to review</small></span></div>
+        ${dueNow || q.ahead.length ? `<button class="btn primary big" data-act="fc-study">Study now</button>`
+          : `<p class="muted" style="margin:0">Nothing due in these decks${nextDue ? `. Next card due ${new Date(nextDue).toDateString() === new Date().toDateString() ? 'at ' + new Date(nextDue).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : fmtDate(nextDue)}` : ''}. Learn more new cards below, or cram.</p>`}
+        <div class="row"><button class="btn" data-act="fc-cram" data-v="weak">Cram cards I've missed</button><button class="btn" data-act="fc-cram" data-v="all">Cram whole selection</button><button class="btn" data-act="fc-browse">Browse cards</button></div>
+        <p class="muted" style="font-size:.85rem;margin:0">Cramming runs through cards without touching their schedule. Use it the night before.</p>
+      </section>
+      <section class="card stack">
+        <h2 style="font-size:1.2rem">Your plan</h2>
+        <p style="margin:0">${s.total} cards selected: <b>${unseen}</b> not seen yet, ${s.learn + s.young} still learning, ${s.known} known (interval 4 days or more).</p>
+        ${dl !== null && dl > 0 && unseen ? `<p style="margin:0">To meet every card in these decks with a few days left to review them, learn about <b>${suggest} new a day</b>.${suggest !== srs.newPerDay ? ` <button class="linkbtn" data-act="fc-newday" data-v="${suggest}">Use ${suggest} a day</button>` : ''}</p>` : ''}
+        <label class="row" style="gap:.5rem">New cards a day <input type="number" id="srs-new" min="0" max="500" value="${srs.newPerDay}" style="width:5.5rem"> <span class="muted">(${srs.day.n} learned today)</span></label>
+        <div><p class="label" style="margin-bottom:.3rem">Reviews coming up</p>
+          <div class="fc-fore">${fore.map((f, i) => `<div title="${f.n} on ${fmtDate(f.a)}"><span style="height:${Math.round((f.n / fmax) * 100)}%"></span><small>${i === 0 ? 'Today' : new Date(f.a).toLocaleDateString(undefined, { weekday: 'narrow' })}</small><b>${f.n}</b></div>`).join('')}</div></div>
+      </section>
+    </div>
+    <section class="card stack" style="margin-top:1.5rem">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:1.2rem">Decks</h2>
+        <div class="row" style="gap:.4rem"><button class="chip" data-act="fc-decks" data-v="weak">Weak spots only</button><button class="chip" data-act="fc-decks" data-v="all">All decks</button><button class="chip" data-act="fc-decks" data-v="none">None</button></div></div>
+      <div class="fc-decks">${deckIds().map((d) => {
+        const ds = deckStats(allCards().filter((c) => c.deck === d));
+        const pct = (n) => (ds.total ? (n / ds.total) * 100 : 0);
+        return `<button class="fc-deck" data-act="fc-deck-toggle" data-v="${d}" aria-pressed="${sel.has(d)}">
+          <span class="fc-deck-top"><b>${esc(CARD_DECKS[d].name)}</b>${CARD_DECKS[d].weak ? '<span class="pill bad">weak spot</span>' : ''}<span class="muted">${ds.total}</span></span>
+          <span class="pbar"><i class="right" style="width:${pct(ds.known)}%"></i><i class="part" style="width:${pct(ds.learn + ds.young)}%"></i></span>
+          <span class="rcs"><span>${ds.fresh} new</span><span>${ds.learn + ds.young} learning</span><span>${ds.known} known</span>${ds.due ? `<span style="color:var(--accent);font-weight:700">${ds.due} due</span>` : ''}</span>
+        </button>`;
+      }).join('')}</div>
+    </section>
+    <section class="card stack" style="margin-top:1.5rem">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:1.2rem">Add your own card</h2>${fc.adding ? '' : '<button class="btn" data-act="fc-add-open">Add a card</button>'}</div>
+      ${fc.adding ? `<div class="field"><label for="srs-f">Front (question)</label><textarea id="srs-f" placeholder="e.g. What did I forget in my exam?"></textarea></div>
+        <div class="field"><label for="srs-b">Back (answer)</label><textarea id="srs-b"></textarea></div>
+        <div class="row"><button class="btn primary" data-act="fc-add">Save card</button><button class="btn" data-act="fc-add-cancel">Cancel</button></div>`
+        : `<p class="muted" style="margin:0">Write cards for anything the examiner caught you on. They go in the <b>My cards</b> deck${srs.mine.length ? ` (${srs.mine.length} so far)` : ''}.</p>`}
+    </section>
+    <details class="card" style="margin-top:1.5rem"><summary style="cursor:pointer;font-weight:650">How the scheduling works</summary>
+      <ul style="margin:.6rem 0 0">
+        <li>New cards repeat after <b>1 minute</b> and <b>10 minutes</b>, then graduate to <b>1 day</b> (Easy jumps to 4 days).</li>
+        <li>After that each <b>Good</b> multiplies the gap by the card's ease (starts at 2.5×). <b>Hard</b> grows it only 1.2× and lowers the ease; <b>Easy</b> grows it more and raises the ease.</li>
+        <li><b>Again</b> on a review is a lapse: the card comes back in 10 minutes, its ease drops, and its interval shrinks.</li>
+        <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first.</li>
+        <li>Keys: <kbd>Space</kbd> to flip, then <kbd>1</kbd> Again, <kbd>2</kbd> Hard, <kbd>3</kbd> Good (or <kbd>Space</kbd>), <kbd>4</kbd> Easy.</li>
+        <li>Progress is saved in this browser only. <button class="linkbtn" data-act="fc-reset">Reset all card progress</button></li>
+      </ul></details>
+    </div>`;
+  }
+  const deckPill = (d) => `<span class="pill${CARD_DECKS[d]?.weak ? ' bad' : ''}">${esc(CARD_DECKS[d]?.name || d)}</span>`;
+  const noteFor = (d) => NOTE_LIST.find((n) => n.deck === d);
+  function renderStudy() {
+    if (!fc.cur || !allCards().some((c) => c.id === fc.cur.id)) { fc.cur = nextCard(); fc.shown = false; }
+    const c = fc.cur;
+    if (!c) { fc.mode = 'home'; renderCards(); return; }
+    const q = studyQueue(), st = srs.c[c.id];
+    const now = Date.now();
+    const kind = !st ? 'new' : st.s === 'review' ? 'rev' : 'learn';
+    const note = noteFor(c.deck);
+    view.innerHTML = `<div class="fade fc-study">
+      <div class="row" style="justify-content:space-between;margin-bottom:.8rem">
+        <div class="fc-counts small"><span class="fc-n new${kind === 'new' ? ' on' : ''}">${q.fresh.length}</span><span class="fc-n learn${kind === 'learn' ? ' on' : ''}">${q.learn.length + q.ahead.length}</span><span class="fc-n rev${kind === 'rev' ? ' on' : ''}">${q.rev.length}</span></div>
+        <button class="btn" data-act="fc-home">End session</button></div>
+      <article class="card fcard">
+        <div class="row" style="gap:.4rem">${deckPill(c.deck)}${st && st.lapses ? `<span class="pill warn">missed ${st.lapses}×</span>` : ''}</div>
+        <div class="fc-front">${c.f}</div>
+        ${fc.shown ? `<hr><div class="fc-back">${c.b}</div>${note ? `<p class="muted" style="font-size:.85rem;margin:.8rem 0 0"><button class="linkbtn" data-act="notes-go" data-v="${note.id}">Read the notes: ${esc(note.title)}</button></p>` : ''}` : ''}
+      </article>
+      ${fc.shown ? `<div class="fc-grade">${[[1, 'Again', 'bad'], [2, 'Hard', 'warn'], [3, 'Good', 'good'], [4, 'Easy', 'accent']].map(([g, l, cls]) =>
+        `<button class="btn fc-g ${cls}" data-act="fc-grade" data-v="${g}"><small>${ivlLabel(nextState(st, g, now), now)}</small>${l}<kbd>${g}</kbd></button>`).join('')}</div>`
+        : `<button class="btn primary big" data-act="fc-show" style="margin-top:1rem">Show answer <kbd>Space</kbd></button>`}
+      <p class="muted" style="font-size:.85rem;margin-top:.8rem">Say your answer out loud before you flip: that's what the oral needs.</p>
+    </div>`;
+  }
+  function fcGrade(g) {
+    const c = fc.cur; if (!c || !fc.shown) return;
+    rollDay();
+    const prev = srs.c[c.id];
+    if (!prev) srs.day.n++; else if (prev.s === 'review') srs.day.r++;
+    srs.c[c.id] = nextState(prev, g);
+    srsSave();
+    fc.cur = nextCard(); fc.shown = false;
+    navBadge();
+    if (!fc.cur) { fc.mode = 'home'; renderCards(); return; }
+    renderStudy();
+  }
+  function startCram(kind, decks) {
+    const sel = decks || selDecks();
+    let pool = allCards().filter((c) => sel.has(c.deck));
+    if (kind === 'weak') {
+      const weak = pool.filter((c) => { const st = srs.c[c.id]; return st && (st.lapses > 0 || st.ease < 2.5 || st.s !== 'review'); });
+      pool = weak.length ? weak : pool;
+    }
+    fc.cram = shuffled(pool).map((c) => c.id); fc.cramDone = 0; fc.cramTotal = fc.cram.length; fc.shown = false; fc.mode = 'cram';
+    location.hash === '#cards' ? renderCards() : (location.hash = '#cards');
+  }
+  function renderCram() {
+    const c = allCards().find((x) => x.id === fc.cram[0]);
+    if (!c) {
+      view.innerHTML = `<div class="fade intro card stack"><h1>Cram done</h1><p>You went through ${fc.cramTotal} card${fc.cramTotal === 1 ? '' : 's'}, repeating the ones you missed until you had them. Your review schedule wasn't changed.</p>
+        <div class="row"><button class="btn primary" data-act="fc-home">Back to flashcards</button></div></div>`;
+      return;
+    }
+    view.innerHTML = `<div class="fade fc-study">
+      <div class="row" style="justify-content:space-between;margin-bottom:.8rem"><span class="pill accent">Cram · ${fc.cramDone} done · ${fc.cram.length} left</span><button class="btn" data-act="fc-home">Stop cramming</button></div>
+      <article class="card fcard"><div class="row" style="gap:.4rem">${deckPill(c.deck)}</div><div class="fc-front">${c.f}</div>
+        ${fc.shown ? `<hr><div class="fc-back">${c.b}</div>` : ''}</article>
+      ${fc.shown ? `<div class="fc-grade two"><button class="btn fc-g bad" data-act="fc-cram-grade" data-v="0">Missed it<small>again soon</small><kbd>1</kbd></button><button class="btn fc-g good" data-act="fc-cram-grade" data-v="1">Got it<small>next card</small><kbd>3</kbd></button></div>`
+        : '<button class="btn primary big" data-act="fc-show" style="margin-top:1rem">Show answer <kbd>Space</kbd></button>'}
+    </div>`;
+  }
+  function cramGrade(ok) {
+    const id = fc.cram.shift();
+    if (ok) fc.cramDone++; else fc.cram.splice(Math.min(3, fc.cram.length), 0, id);
+    fc.shown = false; renderCram();
+  }
+  function renderBrowse() {
+    const sel = selDecks(), q = fc.q.trim().toLowerCase();
+    const strip = (h) => h.replace(/<[^>]+>/g, ' ').toLowerCase();
+    const list = allCards().filter((c) => sel.has(c.deck) && (!q || strip(c.f + ' ' + c.b).includes(q)));
+    const stateTxt = (st) => (!st ? '<span class="pill">New</span>' : st.s !== 'review' ? '<span class="pill warn">Learning</span>'
+      : `<span class="pill ${st.ivl >= 4 ? 'good' : 'warn'}">${st.ivl}d · due ${fmtDate(st.due)}</span>`);
+    view.innerHTML = `<div class="fade">
+      <div class="row" style="justify-content:space-between;margin-bottom:1rem"><h1 style="font-size:1.6rem">Browse cards</h1><button class="btn" data-act="fc-home">Back</button></div>
+      <div class="toolbar"><input type="search" id="fc-q" placeholder="Search the selected decks" value="${esc(fc.q)}" aria-label="Search cards" style="max-width:24rem"><span class="muted">${list.length} cards</span></div>
+      <div class="stack">${list.map((c) => `<details class="qitem"><summary><span>${c.f}</span><span class="row" style="gap:.3rem">${deckPill(c.deck)}${stateTxt(srs.c[c.id])}</span></summary>
+        <div class="model" style="margin-top:.6rem">${c.b}</div>${c.own ? `<p style="margin:.5rem 0 0"><button class="linkbtn" data-act="fc-del" data-v="${c.id}">Delete this card</button></p>` : ''}</details>`).join('')}</div>
+    </div>`;
+  }
+  function navBadge() {
+    const b = document.getElementById('fc-badge'); if (!b) return;
+    const q = studyQueue(), n = q.learn.length + q.rev.length + q.fresh.length;
+    b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+  }
+  function fcGoStudy(decks) {
+    if (decks) { srs.decks = decks; srsSave(); }
+    fc.mode = 'study'; fc.cur = null; fc.shown = false;
+    if (!nextCard()) { fc.mode = 'home'; }
+    location.hash === '#cards' ? renderCards() : (location.hash = '#cards');
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (location.hash !== '#cards' || !['study', 'cram'].includes(fc.mode) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.target.closest && ev.target.closest('input, textarea, select')) return;
+    const study = fc.mode === 'study';
+    if (!fc.shown) { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); fc.shown = true; study ? renderStudy() : renderCram(); } return; }
+    if (study && /^[1-4]$/.test(ev.key)) { ev.preventDefault(); fcGrade(Number(ev.key)); }
+    else if (study && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); fcGrade(3); }
+    else if (!study && (ev.key === '1')) { ev.preventDefault(); cramGrade(false); }
+    else if (!study && (ev.key === '3' || ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); cramGrade(true); }
+  });
+  function fcAct(act, v, b) {
+    switch (act) {
+      case 'fc-study': fcGoStudy(); return true;
+      case 'fc-show': fc.shown = true; fc.mode === 'cram' ? renderCram() : renderStudy(); return true;
+      case 'fc-grade': fcGrade(Number(v)); return true;
+      case 'fc-home': fc.mode = 'home'; fc.cur = null; renderCards(); return true;
+      case 'fc-cram': startCram(v); return true;
+      case 'fc-cram-grade': cramGrade(v === '1'); return true;
+      case 'fc-browse': fc.mode = 'browse'; renderCards(); return true;
+      case 'fc-decks': srs.decks = v === 'weak' ? weakDecks() : v === 'none' ? [] : null; srsSave(); renderCards(); navBadge(); return true;
+      case 'fc-deck-toggle': { const s = selDecks(); s.has(v) ? s.delete(v) : s.add(v); srs.decks = [...s]; srsSave(); renderCards(); navBadge(); return true; }
+      case 'fc-deck-study': fcGoStudy([v]); return true;
+      case 'fc-deck-cram': startCram('all', new Set([v])); return true;
+      case 'fc-newday': srs.newPerDay = Number(v); srsSave(); renderCards(); navBadge(); return true;
+      case 'fc-add-open': fc.adding = true; renderCards(); document.getElementById('srs-f').focus(); return true;
+      case 'fc-add-cancel': fc.adding = false; renderCards(); return true;
+      case 'fc-add': {
+        const f = document.getElementById('srs-f').value.trim(), bk = document.getElementById('srs-b').value.trim();
+        if (!f || !bk) { alert('Fill in both the front and the back.'); return true; }
+        srs.mine.push({ id: 'mine-' + Date.now().toString(36), f, b: bk });
+        const s = selDecks(); s.add('mine'); srs.decks = [...s];
+        srsSave(); fc.adding = false; renderCards(); navBadge(); return true;
+      }
+      case 'fc-del': if (confirm('Delete this card?')) { srs.mine = srs.mine.filter((m) => m.id !== v); delete srs.c[v]; srsSave(); renderCards(); } return true;
+      case 'fc-reset': if (confirm('Reset every card back to new? Your own cards and exam date are kept.')) { srs.c = {}; srs.day = { d: today(), n: 0, r: 0 }; srsSave(); renderCards(); navBadge(); } return true;
+      case 'notes-go': {
+        const go = () => { const el = document.getElementById('note-' + v); if (el) el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); };
+        if (location.hash !== '#notes') { notesView.q = ''; location.hash = '#notes'; setTimeout(go, 30); } else { if (!document.getElementById('note-' + v)) { notesView.q = ''; renderNotes(); } go(); }
+        return true;
+      }
+      default: return false;
+    }
+  }
+  document.addEventListener('input', (ev) => {
+    const id = ev.target.id;
+    if (id === 'notes-q') { notesView.q = ev.target.value; const pos = ev.target.selectionStart; renderNotes(); const el = document.getElementById('notes-q'); el.focus(); el.setSelectionRange(pos, pos); }
+    else if (id === 'fc-q') { fc.q = ev.target.value; const pos = ev.target.selectionStart; renderBrowse(); const el = document.getElementById('fc-q'); el.focus(); el.setSelectionRange(pos, pos); }
+  });
+  document.addEventListener('change', (ev) => {
+    const id = ev.target.id;
+    if (id === 'srs-exam') { srs.exam = ev.target.value; srsSave(); renderCards(); }
+    else if (id === 'srs-new') { srs.newPerDay = Math.max(0, Math.min(500, Math.round(Number(ev.target.value) || 0))); srsSave(); renderCards(); navBadge(); }
+  });
+
   // ------------------------------------------------------------------ routing and events
   function route() {
     const r = (location.hash || '#sim').slice(1);
@@ -1896,9 +2257,12 @@
     else if (r === 'lenses') renderLenses();
     else if (r === 'facts') renderFacts();
     else if (r === 'mon') monRender();
+    else if (r === 'notes') renderNotes();
+    else if (r === 'cards') renderCards();
     else renderSim();
     if (r !== 'mon') introSeen = null; // coming back to Ocumon plays the battle intro again
     monChip();
+    navBadge();
     try { localStorage.setItem(STORE_KEY + ':route', r); } catch (e) { /* ignore */ }
   }
   window.addEventListener('hashchange', route);
@@ -1986,7 +2350,7 @@
         try { localStorage.setItem(STORE_KEY + ':theme', root.dataset.theme); } catch (e) { /* ignore */ }
         break;
       }
-      default: break;
+      default: fcAct(act, v, b); break;
     }
   });
   // Remember what's typed so a re-render (tab switch, reveal, reload) doesn't wipe it.
