@@ -117,6 +117,20 @@
     if (!lines.length) return '<p class="muted" style="margin:0">Not given for this case.</p>';
     return `<div class="pad">${lines.join('')}</div>`;
   }
+  /* When a question is pulled out of its case (topic drill, Clear Eye), later steps often depend on the CL Rx
+   * worked out in an earlier "convert" step. Show that Rx (the first accepted answer per eye) so the question
+   * can be answered on its own. Only for steps that come after the conversion, so it never gives an answer away. */
+  function priorRxHTML(c, st) {
+    const i = c.steps.indexOf(st);
+    const conv = c.steps.findIndex((s) => s.type === 'rx' && !s.from);
+    if (i < 0 || conv < 0 || i <= conv) return '';
+    const acc = c.steps[conv].accept;
+    const lines = ['R', 'L'].filter((e) => acc[e]).map((e) => {
+      const a = acc[e]; const cyl = a.cyl[0];
+      return `<div><span class="eye">${e}</span>${esc(rxStr([a.sph[0], cyl, cyl ? a.axis[0] : 0]))}</div>`;
+    });
+    return lines.length ? `<div><p class="label">CL Rx (from earlier in the case)</p><div class="pad">${lines.join('')}</div></div>` : '';
+  }
   /* Optional extra record (K readings, slit-lamp findings, current lens) shown under the Rx. */
   function findingsHTML(c) {
     return c.findings ? `<div><p class="label">Findings</p><p style="margin:0">${esc(c.findings)}</p></div>` : '';
@@ -155,13 +169,13 @@
   const sim = {
     view: 'start', mode: 'cases',
     cats: new Set(Object.keys(CATS)), topics: new Set(Object.keys(TOPICS)),
-    sources: new Set(['2026', '2025', '2022', 'notes', 'pred']), pool: 'all', count: 0,
+    sources: new Set(['2026', '2025', '2023', '2022', 'notes', 'pred']), pool: 'all', count: 0,
     items: [], i: 0, score: 0, max: 0, results: [],
     perm: null, picked: new Set(), last: null,
   };
 
   // Sources are tick boxes: any mix of the past orals, the notes and the predicted cases.
-  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2022', '2022 orals'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted']];
+  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2023', '2023 orals'], ['2022', '2022 orals'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted']];
   const sourceOf = (c) => (c.source.startsWith('Predicted') ? 'pred' : /^20\d\d/.test(c.source) ? c.source.slice(0, 4) : 'notes');
   const allSources = () => sim.sources.size === SOURCES.length;
   const casePasses = (c) => sim.sources.has(sourceOf(c));
@@ -456,6 +470,7 @@
       <div><p class="label">Patient</p><p style="margin:0">${esc(c.patient)}</p></div>
       <div><p class="label">Spectacle Rx</p>${padHTML(c.spec)}</div>
       ${findingsHTML(c)}
+      ${priorRxHTML(c, st)}
       <div><p class="label">Phase</p><span class="phase">${esc(st.phase)}</span></div>
       <div class="row" style="gap:.35rem">${topicPill(st.topic)}<span class="muted" style="font-size:.85rem">${esc(c.source)}</span></div>
     </aside>`;
@@ -599,13 +614,13 @@
   }
 
   // ------------------------------------------------------------------ question bank
-  const bank = { topic: 'all', status: 'all', q: '', open: new Set() };
+  const bank = { topic: 'all', status: 'all', src: 'all', q: '', open: new Set() };
   function bankItems() {
     const items = [];
     CASES.forEach((c) => c.steps.forEach((s, i) => items.push({
-      key: stepKey(c, i), topic: s.topic, q: s.q, model: s.model, source: `${c.source} · ${c.title}`, step: s,
+      key: stepKey(c, i), topic: s.topic, q: s.q, model: s.model, source: `${c.source} · ${c.title}`, src: sourceOf(c), step: s,
     })));
-    THEORY.forEach((t, i) => items.push({ key: `theory#${i}`, topic: t.topic, q: t.q, model: t.model, source: t.source }));
+    THEORY.forEach((t, i) => items.push({ key: `theory#${i}`, topic: t.topic, q: t.q, model: t.model, source: t.source, src: sourceOf(t) }));
     return items;
   }
   const bankStatus = (it) => resultOf(it.key);
@@ -633,6 +648,7 @@
     const all = bankItems();
     const ql = bank.q.trim().toLowerCase();
     const list = all.filter((it) => (bank.topic === 'all' || it.topic === bank.topic)
+      && (bank.src === 'all' || it.src === bank.src)
       && bankPasses(it, bank.status)
       && (!ql || (it.q + ' ' + it.model + ' ' + it.source).toLowerCase().includes(ql)));
     const counts = {};
@@ -644,11 +660,15 @@
       <p>${all.length} questions: each examiner step from the oral cases plus the past-paper theory questions. Open one, answer it out loud, then check the model answer and mark how you did. Tap ☆ to star one to revisit. Simulator and Ocumon answers are marked for you.</p></div></section>
       <div class="toolbar">
         <input type="search" id="bank-q" placeholder="Search (e.g. Aldox, LARS, bitoric)" value="${esc(bank.q)}" aria-label="Search questions">
+        <select id="bank-src" aria-label="Filter by source" style="width:auto">
+          <option value="all">All sources</option>
+          ${SOURCES.map(([v, l]) => `<option value="${v}" ${bank.src === v ? 'selected' : ''}>${esc(l)} · ${all.filter((it) => it.src === v).length}</option>`).join('')}
+        </select>
         <select id="bank-status" aria-label="Filter by status" style="width:auto">
           ${BANK_FILTERS.map(([v, l]) => `<option value="${v}" ${bank.status === v ? 'selected' : ''}>${l} · ${topicItems.filter((it) => bankPasses(it, v)).length}</option>`).join('')}
         </select>
       </div>
-      <div class="row" style="gap:.4rem;margin-bottom:1rem">
+      <div class="row chip-scroll" style="gap:.4rem;margin-bottom:1rem">
         <button class="chip" data-act="bank-topic" data-v="all" aria-pressed="${bank.topic === 'all'}">All topics · ${all.length}</button>
         ${Object.entries(TOPICS).map(([id, n]) => `<button class="chip" data-act="bank-topic" data-v="${id}" aria-pressed="${bank.topic === id}">${esc(n)} · ${counts[id] || 0}</button>`).join('')}
       </div>
@@ -1052,7 +1072,7 @@
     const cls = (v) => (/wrong|unsafe|not made/i.test(v) ? 'bad' : /fine/i.test(v) ? 'good' : 'warn');
     view.innerHTML = `<div class="fade">
     <section class="hero"><div><p class="label">Fact check</p><h1>What the student notes got wrong</h1>
-    <p>The 2022, 2025 and 2026 notes are student recollections and answers, written under pressure. These are the claims that needed correcting or updating. The case answer keys already use the corrected versions.</p></div></section>
+    <p>The 2022, 2023, 2025 and 2026 notes are student recollections and answers, written under pressure. These are the claims that needed correcting or updating. The case answer keys already use the corrected versions.</p></div></section>
     <div class="stack">${FACTCHECK.map((f) => `<article class="card fc"><div class="row" style="gap:.5rem"><span class="pill ${cls(f.verdict)}">${esc(f.verdict)}</span></div>
       <p class="claim">"${esc(f.claim)}"</p><p style="margin:0">${esc(f.fix)}</p></article>`).join('')}</div>
     <section class="card stack" style="margin-top:2rem"><h2 style="font-size:1.15rem">Sources checked</h2>
@@ -1094,13 +1114,13 @@
   const companion = (m = mon()) => { const p = partnerById(m.active); return p && Object.assign({}, p, { rank: rankOf(m.level) }); };
   const wildRe = {};
   const inPool = (w, c) => (wildRe[w.id] = wildRe[w.id] || new RegExp(w.match, 'i')).test(`${c.title} ${c.theme || ''}`);
-  // Rarity follows the exam: common when 3 or more cases from the 2022, 2025 and 2026 orals match the creature,
+  // Rarity follows the exam: common when 3 or more cases from the 2022, 2023, 2025 and 2026 orals match the creature,
   // uncommon for 1 or 2, and rare when only the notes, practice doc and slides cover it.
   MON.wild.forEach((w) => {
     w.asked = CASES.filter((c) => inPool(w, c) && /^20\d\d/.test(c.source)).length;
     w.tier = w.tier || (w.asked >= 3 ? 1 : w.asked ? 2 : 3);
   });
-  const askedLine = (w) => (w.asked ? `In ${w.asked} case${w.asked === 1 ? '' : 's'} from the 2022, 2025 and 2026 orals` : 'Only in the notes, practice doc and slides so far');
+  const askedLine = (w) => (w.asked ? `In ${w.asked} case${w.asked === 1 ? '' : 's'} from the 2022, 2023, 2025 and 2026 orals` : 'Only in the notes, practice doc and slides so far');
   let hunt = null, lastCat = null;
 
   // The partner sent out when the one in battle faints: the highest level of those still standing.
@@ -1750,7 +1770,7 @@
     if (!MON.wild.length) { view.innerHTML = '<div class="fade"><section class="card"><p>Ocumon data did not load.</p></section></div>'; return; }
     if (!m.active) {
       view.innerHTML = `<div class="fade"><section class="hero"><div><p class="label">Ocumon</p><h1>Pick your first partner</h1>
-        <p>Wild contact lens conditions turn up here, and each one brings a whole oral case. Fight it by working through the case from start to finish: every question you get right hits it, and every miss lets it hit back. Get enough of the case right to catch it and fill your Ocudex with all ${MON.wild.length}. Every ${MON_UNLOCK} new catches, another Ocumon joins your team (${MON.partners.length} in all), and each one levels up on its own. The common creatures are the themes the 2022, 2025 and 2026 orals asked most, so they turn up most.</p></div></section>
+        <p>Wild contact lens conditions turn up here, and each one brings a whole oral case. Fight it by working through the case from start to finish: every question you get right hits it, and every miss lets it hit back. Get enough of the case right to catch it and fill your Ocudex with all ${MON.wild.length}. Every ${MON_UNLOCK} new catches, another Ocumon joins your team (${MON.partners.length} in all), and each one levels up on its own. The common creatures are the themes the 2022, 2023, 2025 and 2026 orals asked most, so they turn up most.</p></div></section>
         <div class="arc-games">${MON.partners.filter((x) => x.starter).map((x, i) => `<section class="card arc-game hue-top mon-starter" style="--h:${x.hue};--i:${i}">
           <div class="mon-pick">${pxSprite(Object.assign({}, x, { rank: 0 }), 'front')}</div>
           <h2>${esc(x.name)}</h2><p class="muted">${esc(x.blurb)}</p>
@@ -1797,7 +1817,7 @@
             <li>🌟 Get the whole case right for a perfect catch: double the catch XP, and the creature is marked Mastered in your Ocudex</li>
             <li>❌ Wrong answer: it hits back. If your partner faints, your strongest teammate still standing takes over. Fainted Ocumon rest until tomorrow, so share the fights out. If your whole team faints the creature escapes, but you lose nothing and can finish the case for practice</li>
             <li>🏃 <b>Run</b> finds another creature. New ones only turn up in the wild; ones you’ve caught can be battled again from the Ocudex</li>
-            <li>🎓 Rarity follows the exam. <b>Common</b> (Lv ${TIER_LV[1]}) creatures match 3 or more cases from the 2022, 2025 and 2026 orals, so they turn up most and are the best ones to drill. <b>Uncommon</b> (Lv ${TIER_LV[2]}) match 1 or 2. <b>Rare</b> (Lv ${TIER_LV[3]}) are only in the notes, practice doc and slides</li>
+            <li>🎓 Rarity follows the exam. <b>Common</b> (Lv ${TIER_LV[1]}) creatures match 3 or more cases from the 2022, 2023, 2025 and 2026 orals, so they turn up most and are the best ones to drill. <b>Uncommon</b> (Lv ${TIER_LV[2]}) match 1 or 2. <b>Rare</b> (Lv ${TIER_LV[3]}) are only in the notes, practice doc and slides</li>
             <li>🎲 Creatures you haven’t caught, groups with questions that need work and the group you just fought turn up more often; ones you’ve just seen turn up less, and so do cases you’ve just done</li>
             <li>🔁 Got it right already today? No XP. New questions beat repeats</li>
             <li>🌙 XP slows after ${MON_DAILY_XP} a day; HP is restored each morning</li>
@@ -2311,6 +2331,9 @@
   function route() {
     const r = (location.hash || '#sim').slice(1);
     document.querySelectorAll('.nav a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === `#${r}` ? 'page' : 'false'));
+    // On phones the nav is one sideways-scrolling row: keep the current tab in view.
+    const cur = document.querySelector('.nav a[aria-current="page"]'), nav = cur && cur.parentElement;
+    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
     scorePill.hidden = true;
     if (r === 'bank') renderBank();
     else if (r === 'rx') renderLab();
@@ -2439,6 +2462,7 @@
   document.addEventListener('change', (ev) => {
     remember(ev.target);
     if (ev.target.id === 'bank-status') { bank.status = ev.target.value; renderBank(); }
+    if (ev.target.id === 'bank-src') { bank.src = ev.target.value; renderBank(); }
     else if (ev.target.id && ev.target.id.startsWith('c-')) calc();
     else if (ev.target.id && ev.target.id.startsWith('l-')) lars();
   });
@@ -2455,7 +2479,7 @@
   // What the Clear Eye tab (js/eye.js) reads and writes: the same results store as everything else.
   window.CLLAB = {
     TOPICS, TOPIC_HUE, CASES, PTS, esc, shuffled, range, stepKey, resultOf, setResult, persist,
-    saved: () => saved, when: (k) => saved.when[k] || 0, starBtn, topicPill, padHTML, rxInputHTML, rxCheck, rxDetailHTML,
+    saved: () => saved, when: (k) => saved.when[k] || 0, starBtn, topicPill, padHTML, findingsHTML, priorRxHTML, rxInputHTML, rxCheck, rxDetailHTML,
     resBar, resCounts, today, daysLeft, srs: () => srs, allCards,
   };
   route();
