@@ -649,3 +649,51 @@ div.opt { cursor: default; } div.opt:hover { border-color: var(--line); } div.op
 .softfig .sw.mk { background: var(--bad); height: .25rem; vertical-align: 2px; }
 .softfig .sw.ref { border-top: 1px dashed var(--muted); height: 0; vertical-align: 3px; }
 [id^="stab-"] { scroll-margin-top: 5rem; }
+
+/* ---------- study notes ---------- */
+.note-weak { border-left: 4px solid var(--bad); }
+.note-is-weak { border-top: 4px solid var(--bad); }
+.note { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--topbar-h, 3.6rem) + 1rem); }
+.note h2 { font-size: 1.35rem; }
+.note h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; color: var(--accent); }
+.note-body ul, .note-body ol { padding-left: 1.2rem; margin: .3rem 0 .8rem; }
+.note-body li { margin-bottom: .3rem; }
+.note-lead { font-size: 1.05rem; }
+.note-say { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: .8rem 1rem; border-radius: 0 8px 8px 0; margin-top: .6rem; }
+.note-qa .q { font-weight: 700; color: var(--accent); margin: 1rem 0 .25rem; }
+.note-table th:first-child { white-space: nowrap; }
+.note-table td, .note-table th { font-size: .88rem; }
+.note-foot { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); gap: .6rem; }
+.note-foot .muted { margin-right: auto; }
+
+/* ---------- flashcards ---------- */
+kbd { font-family: var(--font-mono); font-size: .72rem; padding: .05rem .35rem; border-radius: 4px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); }
+.fc-counts { display: flex; gap: .6rem; flex-wrap: wrap; }
+.fc-n { display: flex; flex-direction: column; align-items: center; min-width: 5rem; padding: .5rem .8rem; border-radius: 9px; background: var(--surface-2); font: 700 1.6rem var(--font-mono); }
+.fc-n small { font: 600 .75rem var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.fc-n.new { color: var(--accent); } .fc-n.learn { color: var(--bad); } .fc-n.rev { color: var(--good); }
+.fc-counts.small .fc-n { min-width: 0; font-size: 1rem; padding: .2rem .6rem; }
+.fc-counts.small .fc-n.on { text-decoration: underline; text-underline-offset: 3px; outline: 2px solid currentColor; }
+.fc-fore { display: flex; gap: .35rem; align-items: stretch; height: 6.5rem; }
+.fc-fore > div { flex: 1; min-width: 0; display: grid; grid-template-rows: auto 1fr auto; text-align: center; font-size: .72rem; color: var(--muted); }
+.fc-fore > div b { order: -1; font-family: var(--font-mono); color: var(--ink); }
+.fc-fore > div span { align-self: end; justify-self: stretch; background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 50%, var(--teal))); border-radius: 4px 4px 0 0; min-height: 2px; }
+.fc-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .6rem; }
+.fc-deck { display: flex; flex-direction: column; gap: .4rem; text-align: left; padding: .75rem .85rem; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); cursor: pointer; color: var(--ink); opacity: .6; }
+.fc-deck[aria-pressed="true"] { opacity: 1; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.fc-deck-top { display: flex; gap: .4rem; align-items: center; } .fc-deck-top .muted { margin-left: auto; font-size: .85rem; }
+.fc-study { max-width: 44rem; margin: 0 auto; }
+.fcard { min-height: 14rem; display: flex; flex-direction: column; gap: .8rem; }
+.fc-front { font-size: 1.3rem; font-weight: 600; line-height: 1.4; }
+.fcard hr { border: 0; border-top: 1px dashed var(--line); width: 100%; margin: .2rem 0; }
+.fc-back { font-size: 1.05rem; }
+.fc-back ul, .fc-back ol { padding-left: 1.2rem; margin: .3rem 0; }
+.fc-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
+.fc-grade.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fc-g { flex-direction: column; gap: .15rem; padding: .7rem .4rem; font-size: 1rem; }
+.fc-g small { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); font-weight: 600; }
+.fc-g.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.fc-g.warn { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+.fc-g.good { border-color: var(--good); color: var(--good); background: var(--good-soft); }
+.fc-g.accent { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 520px) { .fc-g kbd { display: none; } .fc-front { font-size: 1.15rem; } }
