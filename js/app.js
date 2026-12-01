@@ -169,14 +169,18 @@
   const sim = {
     view: 'start', mode: 'cases',
     cats: new Set(Object.keys(CATS)), topics: new Set(Object.keys(TOPICS)),
-    sources: new Set(['2026', '2025', '2023', '2022', 'notes', 'pred']), pool: 'all', count: 0,
+    sources: new Set(['2026', '2025', '2023', '2022', 'undated', 'notes', 'pred']), pool: 'all', count: 0,
     items: [], i: 0, score: 0, max: 0, results: [],
     perm: null, picked: new Set(), last: null,
   };
 
-  // Sources are tick boxes: any mix of the past orals, the notes and the predicted cases.
-  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2023', '2023 orals'], ['2022', '2022 orals'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted']];
-  const sourceOf = (c) => (c.source.startsWith('Predicted') ? 'pred' : /^20\d\d/.test(c.source) ? c.source.slice(0, 4) : 'notes');
+  // Sources are tick boxes: any mix of the past orals, the undated orals, the notes and the predicted cases.
+  // Undated orals: real examiner questions with no year (the 5th-year examiner lists, Lily's commonly-asked
+  // list, Narelle's orals list and "CL ORALS QUESTIONS.pdf"). Study docs, the practice doc, slides and the
+  // past-paper booklet stay under notes.
+  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2023', '2023 orals'], ['2022', '2022 orals'], ['undated', 'Orals, undated'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted']];
+  const UNDATED = /^(Orals notes|Orals Qs|Lily ·)/;
+  const sourceOf = (c) => (c.source.startsWith('Predicted') ? 'pred' : /^20\d\d/.test(c.source) ? c.source.slice(0, 4) : UNDATED.test(c.source) ? 'undated' : 'notes');
   const allSources = () => sim.sources.size === SOURCES.length;
   const casePasses = (c) => sim.sources.has(sourceOf(c));
   // Pools, by your last result on each question. A case is "not tried" until you answer any of it,
