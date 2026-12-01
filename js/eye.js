@@ -446,6 +446,8 @@
               <span><i class="lg stain"></i>1 dot = 1 wrong</span>
               <span><i class="lg neo"></i>Left 2+ days</span>
               <span><i class="lg spark"></i>Clear</span>
+              <span><i class="lg sel"></i>Selected</span>
+              ${ui.healed ? '<span><i class="lg healed"></i>Just treated</span>' : ''}
             </figcaption>
           </figure>
           <div id="eye-sector-slot">${sectorHTML(S[ui.sel])}</div>
@@ -548,7 +550,7 @@
     return `<section class="card stack eye-mirror" aria-labelledby="mir-h">
       <div><h2 id="mir-h">🪞 The mirror: how sure you feel vs how you score</h2>
         <p class="muted" style="margin:.3rem 0 0">Rate each topic before looking at your score. A <b>blind spot</b> is where you feel safer than you are, so you won't revise it. ${rated < 12 ? `<b>${12 - rated} left to rate.</b>` : ''}</p></div>
-      <div class="mir-scale" aria-hidden="true"><span></span><div>${FEEL.map((f) => `<span>${f}</span>`).join('')}</div><span></span><span></span></div>
+      <div class="mir-scale" aria-hidden="true"><span></span><div>${FEEL.map((f, i) => `<span style="left:${pos(i + 1)}">${f}</span>`).join('')}</div><span></span><span></span></div>
       <div class="mir-list">${rows.map((r, i) => `<div class="mir-row ${r.kind}" style="--i:${i}">
         <button type="button" class="mir-name" data-act="eye-sel" data-v="${r.t}">${L.esc(L.TOPICS[r.t])}</button>
         <div class="mir-track" role="img" aria-label="${r.feel ? `You feel ${FEEL[r.feel - 1]}` : 'Not rated'}${r.lvl !== null ? `, you score ${r.lvl.toFixed(1)} of 5` : ''}">
@@ -664,7 +666,7 @@
     const R = ui.round, view = document.getElementById('view');
     if (R.phase === 'end') { view.innerHTML = endHTML(); afterEnd(); return; }
     const it = R.items[R.i], st = it.st;
-    const ctx = it.c ? `<details class="eye-ctx"><summary>Case: ${L.esc(it.c.title)}</summary><p>${L.esc(it.c.patient)}</p>${L.padHTML(it.c.spec)}</details>` : `<p class="muted" style="margin:0;font-size:.85rem">${L.esc(it.src || '')}</p>`;
+    const ctx = it.c ? `<details class="eye-ctx" open><summary>Case: ${L.esc(it.c.title)}</summary><div class="eye-ctx-body"><p>${L.esc(it.c.patient)}</p><div><p class="label">Spectacle Rx</p>${L.padHTML(it.c.spec)}</div>${L.findingsHTML(it.c)}${L.priorRxHTML(it.c, st)}</div></details>` : `<p class="muted" style="margin:0;font-size:.85rem">${L.esc(it.src || '')}</p>`;
     let body = '';
     if (R.phase === 'q') {
       if (st.type === 'mcq' || st.type === 'multi') {
