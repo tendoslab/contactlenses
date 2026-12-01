@@ -1944,8 +1944,12 @@
   const MIN = 60000, DAY = 86400000;
   const STEPS = [1, 10], RELEARN = [10], LEARN_AHEAD = 20 * MIN;
   const DEFAULT_EXAM = '2026-12-10';
-  let srs = { c: {}, newPerDay: 30, exam: DEFAULT_EXAM, decks: null, day: { d: '', n: 0, r: 0 }, mine: [] };
+  let srs = { c: {}, newPerDay: null, exam: DEFAULT_EXAM, decks: null, day: { d: '', n: 0, r: 0 }, mine: [] };
   try { const s = JSON.parse(localStorage.getItem(SRS_KEY)); if (isMap(s)) srs = Object.assign(srs, s); } catch (e) { /* storage unavailable */ }
+  // newPerDay: null = no daily limit on new cards (the default), or a number to pace yourself.
+  // Saves from before the limit was optional all carry the old default of 30, so they start unlimited too.
+  if (!srs.limitV) { srs.newPerDay = null; srs.limitV = 2; }
+  const limited = () => typeof srs.newPerDay === 'number';
   if (!isMap(srs.c)) srs.c = {};
   if (!Array.isArray(srs.mine)) srs.mine = [];
   const srsSave = () => { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) { /* ignore */ } };
@@ -2024,7 +2028,7 @@
     learn.sort(by); ahead.sort(by); rev.sort(by);
     const weak = new Set(weakDecks());
     fresh.sort((a, b) => (weak.has(b.deck) ? 1 : 0) - (weak.has(a.deck) ? 1 : 0));
-    const newLeft = Math.max(0, srs.newPerDay - srs.day.n);
+    const newLeft = limited() ? Math.max(0, srs.newPerDay - srs.day.n) : fresh.length;
     return { learn, ahead, rev, fresh: fresh.slice(0, newLeft), freshAll: fresh.length, cards };
   }
   function nextCard() {
@@ -2045,6 +2049,11 @@
     if (d === 0) return '<b>Exam today.</b> Good luck. A light read of the weak-spot notes beats new cards now.';
     return `<b>${d} day${d === 1 ? '' : 's'}</b> to your exam on ${fmtDate(examDay())}. No review is scheduled past ${fmtDate(examDay() - DAY)}.`;
   }
+  // New cards a day that meets every selected card with a few days left before the exam.
+  function suggestPace() {
+    const sel = selDecks(), unseen = allCards().filter((c) => sel.has(c.deck) && !srs.c[c.id]).length, dl = daysLeft();
+    return dl !== null && dl > 1 ? Math.ceil(unseen / Math.max(1, dl - 2)) : unseen || 20;
+  }
   function renderCards() {
     if (fc.mode === 'study') return renderStudy();
     if (fc.mode === 'cram') return renderCram();
@@ -2054,7 +2063,7 @@
     const s = deckStats(q.cards);
     const dl = daysLeft();
     const unseen = s.fresh;
-    const suggest = dl !== null && dl > 1 ? Math.ceil(unseen / Math.max(1, dl - 2)) : unseen;
+    const suggest = suggestPace();
     const dueNow = q.learn.length + q.rev.length + q.fresh.length;
     const nextDue = (() => {
       const ts = q.cards.map((c) => srs.c[c.id]).filter(Boolean).map((st) => st.due).filter((t) => t > Date.now());
@@ -2084,8 +2093,10 @@
       <section class="card stack">
         <h2 style="font-size:1.2rem">Your plan</h2>
         <p style="margin:0">${s.total} cards selected: <b>${unseen}</b> not seen yet, ${s.learn + s.young} still learning, ${s.known} known (interval 4 days or more).</p>
-        ${dl !== null && dl > 0 && unseen ? `<p style="margin:0">To meet every card in these decks with a few days left to review them, learn about <b>${suggest} new a day</b>.${suggest !== srs.newPerDay ? ` <button class="linkbtn" data-act="fc-newday" data-v="${suggest}">Use ${suggest} a day</button>` : ''}</p>` : ''}
-        <label class="row" style="gap:.5rem">New cards a day <input type="number" id="srs-new" min="0" max="500" value="${srs.newPerDay}" style="width:5.5rem"> <span class="muted">(${srs.day.n} learned today)</span></label>
+        ${dl !== null && dl > 0 && unseen ? `<p style="margin:0">To meet every card in these decks with a few days left to review them, learn about <b>${suggest} new a day</b>.${limited() && suggest !== srs.newPerDay ? ` <button class="linkbtn" data-act="fc-newday" data-v="${suggest}">Use ${suggest} a day</button>` : ''}</p>` : ''}
+        <div class="row" style="gap:.5rem"><label class="row" style="gap:.4rem"><input type="checkbox" id="srs-limit" ${limited() ? 'checked' : ''}> Limit new cards a day</label>
+          ${limited() ? `<input type="number" id="srs-new" min="0" max="500" value="${srs.newPerDay}" style="width:5.5rem" aria-label="New cards a day">` : ''}
+          <span class="muted">(${srs.day.n} learned today${limited() ? '' : ', no limit'})</span></div>
         <div><p class="label" style="margin-bottom:.3rem">Reviews coming up</p>
           <div class="fc-fore">${fore.map((f, i) => `<div title="${f.n} on ${fmtDate(f.a)}"><span style="height:${Math.round((f.n / fmax) * 100)}%"></span><small>${i === 0 ? 'Today' : new Date(f.a).toLocaleDateString(undefined, { weekday: 'narrow' })}</small><b>${f.n}</b></div>`).join('')}</div></div>
       </section>
@@ -2116,6 +2127,7 @@
         <li>After that each <b>Good</b> multiplies the gap by the card's ease (starts at 2.5×). <b>Hard</b> grows it only 1.2× and lowers the ease; <b>Easy</b> grows it more and raises the ease.</li>
         <li><b>Again</b> on a review is a lapse: the card comes back in 10 minutes, its ease drops, and its interval shrinks.</li>
         <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first.</li>
+        <li>There's no daily cap on new cards unless you tick <b>Limit new cards a day</b>. Study as many as you like; new cards are mixed in between reviews.</li>
         <li>Keys: <kbd>Space</kbd> to flip, then <kbd>1</kbd> Again, <kbd>2</kbd> Hard, <kbd>3</kbd> Good (or <kbd>Space</kbd>), <kbd>4</kbd> Easy.</li>
         <li>Progress is saved in this browser only. <button class="linkbtn" data-act="fc-reset">Reset all card progress</button></li>
       </ul></details>
@@ -2203,7 +2215,7 @@
   }
   function navBadge() {
     const b = document.getElementById('fc-badge'); if (!b) return;
-    const q = studyQueue(), n = q.learn.length + q.rev.length + q.fresh.length;
+    const q = studyQueue(), n = q.learn.length + q.rev.length + (limited() ? q.fresh.length : 0);
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
   }
   function fcGoStudy(decks) {
@@ -2263,6 +2275,7 @@
   document.addEventListener('change', (ev) => {
     const id = ev.target.id;
     if (id === 'srs-exam') { srs.exam = ev.target.value; srsSave(); renderCards(); }
+    else if (id === 'srs-limit') { srs.newPerDay = ev.target.checked ? Math.max(1, Math.min(500, suggestPace())) : null; srsSave(); renderCards(); navBadge(); }
     else if (id === 'srs-new') { srs.newPerDay = Math.max(0, Math.min(500, Math.round(Number(ev.target.value) || 0))); srsSave(); renderCards(); navBadge(); }
   });
 
