@@ -1958,6 +1958,12 @@
   const limited = () => typeof srs.newPerDay === 'number';
   if (!isMap(srs.c)) srs.c = {};
   if (!Array.isArray(srs.mine)) srs.mine = [];
+  // Lower-priority cards: { id: true }. Kept apart from srs.c so a progress reset keeps the flags.
+  // They come back less often (review gaps × LOW_MULT, still capped by the exam date), new ones are
+  // introduced after everything else, and cramming leaves them to the end.
+  if (!isMap(srs.low)) srs.low = {};
+  const LOW_MULT = 1.6;
+  const isLow = (id) => !!srs.low[id];
   const srsSave = () => { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) { /* ignore */ } };
   const hashId = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
@@ -1982,10 +1988,11 @@
   const maxIvl = () => { const d = daysLeft(); return d !== null && d >= 1 ? Math.max(1, d - 1) : 36500; };
   function rollDay() { const t = today(); if (srs.day.d !== t) srs.day = { d: t, n: 0, r: 0 }; }
 
-  function nextState(prev, g, now = Date.now()) {
+  function nextState(prev, g, now = Date.now(), low = false) {
     const st = Object.assign({ s: 'new', step: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0 }, prev || {});
     const cap = maxIvl();
-    const graduate = (ivl) => { st.s = 'review'; st.step = 0; st.ivl = Math.max(1, Math.min(Math.round(ivl), cap)); st.due = dayStart(now) + st.ivl * DAY; };
+    // A low-priority card keeps its normal interval (so ease growth doesn't compound) but its due date is stretched.
+    const graduate = (ivl) => { st.s = 'review'; st.step = 0; st.ivl = Math.max(1, Math.min(Math.round(ivl), cap)); st.due = dayStart(now) + (low ? Math.max(1, Math.min(Math.round(st.ivl * LOW_MULT), cap)) : st.ivl) * DAY; };
     if (st.s === 'review') {
       if (g === 1) { st.lapses++; st.ease = Math.max(1.3, st.ease - 0.2); st.s = 'relearn'; st.step = 0; st.ivl = Math.max(1, Math.floor(st.ivl * 0.3)); st.due = now + RELEARN[0] * MIN; }
       else if (g === 2) { st.ease = Math.max(1.3, st.ease - 0.15); graduate(Math.max(st.ivl + 1, st.ivl * 1.2)); }
@@ -2006,7 +2013,7 @@
   function ivlLabel(st, now = Date.now()) {
     const ms = st.due - now;
     if (st.s !== 'review') return ms < 60 * MIN ? `${Math.max(1, Math.round(ms / MIN))}m` : `${Math.round(ms / (60 * MIN))}h`;
-    return `${st.ivl}d`;
+    return `${Math.max(1, Math.round((st.due - dayStart(now)) / DAY))}d`;
   }
   function deckStats(cards) {
     const now = Date.now(), endToday = dayStart(now) + DAY;
@@ -2033,7 +2040,8 @@
     const by = (a, b) => srs.c[a.id].due - srs.c[b.id].due;
     learn.sort(by); ahead.sort(by); rev.sort(by);
     const weak = new Set(weakDecks());
-    fresh.sort((a, b) => (weak.has(b.deck) ? 1 : 0) - (weak.has(a.deck) ? 1 : 0));
+    const rank = (c) => (isLow(c.id) ? 2 : 0) + (weak.has(c.deck) ? 0 : 1);
+    fresh.sort((a, b) => rank(a) - rank(b));
     const newLeft = limited() ? Math.max(0, srs.newPerDay - srs.day.n) : fresh.length;
     return { learn, ahead, rev, fresh: fresh.slice(0, newLeft), freshAll: fresh.length, cards };
   }
@@ -2134,6 +2142,7 @@
         <li><b>Again</b> on a review is a lapse: the card comes back in 10 minutes, its ease drops, and its interval shrinks.</li>
         <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first.</li>
         <li>There's no daily cap on new cards unless you tick <b>Limit new cards a day</b>. Study as many as you like; new cards are mixed in between reviews.</li>
+        <li><b>Lower priority</b>: mark a card you don't need to drill as hard (on the card while studying, key <kbd>L</kbd>, or in Browse). Its review gaps are ${LOW_MULT}× longer (still capped by the exam date), new ones come after everything else, and cramming leaves them to the end.</li>
         <li>Keys: <kbd>Space</kbd> to flip, then <kbd>1</kbd> Again, <kbd>2</kbd> Hard, <kbd>3</kbd> Good (or <kbd>Space</kbd>), <kbd>4</kbd> Easy.</li>
         <li>Progress is saved in this browser only. <button class="linkbtn" data-act="fc-reset">Reset all card progress</button></li>
       </ul></details>
@@ -2154,12 +2163,13 @@
         <div class="fc-counts small"><span class="fc-n new${kind === 'new' ? ' on' : ''}">${q.fresh.length}</span><span class="fc-n learn${kind === 'learn' ? ' on' : ''}">${q.learn.length + q.ahead.length}</span><span class="fc-n rev${kind === 'rev' ? ' on' : ''}">${q.rev.length}</span></div>
         <button class="btn" data-act="fc-home">End session</button></div>
       <article class="card fcard">
-        <div class="row" style="gap:.4rem">${deckPill(c.deck)}${st && st.lapses ? `<span class="pill warn">missed ${st.lapses}×</span>` : ''}</div>
+        <div class="row" style="gap:.4rem">${deckPill(c.deck)}${st && st.lapses ? `<span class="pill warn">missed ${st.lapses}×</span>` : ''}
+          <button class="linkbtn fc-low-btn" data-act="fc-low" data-v="${c.id}" aria-pressed="${isLow(c.id)}" title="Lower-priority cards come back less often. Key: L">${isLow(c.id) ? '↓ Lower priority (undo)' : 'Mark lower priority'}</button></div>
         <div class="fc-front">${c.f}</div>
         ${fc.shown ? `<hr><div class="fc-back">${c.b}</div>${note ? `<p class="muted" style="font-size:.85rem;margin:.8rem 0 0"><button class="linkbtn" data-act="notes-go" data-v="${note.id}">Read the notes: ${esc(note.title)}</button></p>` : ''}` : ''}
       </article>
       ${fc.shown ? `<div class="fc-grade">${[[1, 'Again', 'bad'], [2, 'Hard', 'warn'], [3, 'Good', 'good'], [4, 'Easy', 'accent']].map(([g, l, cls]) =>
-        `<button class="btn fc-g ${cls}" data-act="fc-grade" data-v="${g}"><small>${ivlLabel(nextState(st, g, now), now)}</small>${l}<kbd>${g}</kbd></button>`).join('')}</div>`
+        `<button class="btn fc-g ${cls}" data-act="fc-grade" data-v="${g}"><small>${ivlLabel(nextState(st, g, now, isLow(c.id)), now)}</small>${l}<kbd>${g}</kbd></button>`).join('')}</div>`
         : `<button class="btn primary big" data-act="fc-show" style="margin-top:1rem">Show answer <kbd>Space</kbd></button>`}
       <p class="muted" style="font-size:.85rem;margin-top:.8rem">Say your answer out loud before you flip: that's what the oral needs.</p>
     </div>`;
@@ -2169,7 +2179,7 @@
     rollDay();
     const prev = srs.c[c.id];
     if (!prev) srs.day.n++; else if (prev.s === 'review') srs.day.r++;
-    srs.c[c.id] = nextState(prev, g);
+    srs.c[c.id] = nextState(prev, g, Date.now(), isLow(c.id));
     srsSave();
     fc.cur = nextCard(); fc.shown = false;
     navBadge();
@@ -2183,7 +2193,8 @@
       const weak = pool.filter((c) => { const st = srs.c[c.id]; return st && (st.lapses > 0 || st.ease < 2.5 || st.s !== 'review'); });
       pool = weak.length ? weak : pool;
     }
-    fc.cram = shuffled(pool).map((c) => c.id); fc.cramDone = 0; fc.cramTotal = fc.cram.length; fc.shown = false; fc.mode = 'cram';
+    const sh = shuffled(pool);
+    fc.cram = sh.filter((c) => !isLow(c.id)).concat(sh.filter((c) => isLow(c.id))).map((c) => c.id); fc.cramDone = 0; fc.cramTotal = fc.cram.length; fc.shown = false; fc.mode = 'cram';
     location.hash === '#cards' ? renderCards() : (location.hash = '#cards');
   }
   function renderCram() {
@@ -2214,9 +2225,9 @@
       : `<span class="pill ${st.ivl >= 4 ? 'good' : 'warn'}">${st.ivl}d · due ${fmtDate(st.due)}</span>`);
     view.innerHTML = `<div class="fade">
       <div class="row" style="justify-content:space-between;margin-bottom:1rem"><h1 style="font-size:1.6rem">Browse cards</h1><button class="btn" data-act="fc-home">Back</button></div>
-      <div class="toolbar"><input type="search" id="fc-q" placeholder="Search the selected decks" value="${esc(fc.q)}" aria-label="Search cards" style="max-width:24rem"><span class="muted">${list.length} cards</span></div>
-      <div class="stack">${list.map((c) => `<details class="qitem"><summary><span>${c.f}</span><span class="row" style="gap:.3rem">${deckPill(c.deck)}${stateTxt(srs.c[c.id])}</span></summary>
-        <div class="model" style="margin-top:.6rem">${c.b}</div>${c.own ? `<p style="margin:.5rem 0 0"><button class="linkbtn" data-act="fc-del" data-v="${c.id}">Delete this card</button></p>` : ''}</details>`).join('')}</div>
+      <div class="toolbar"><input type="search" id="fc-q" placeholder="Search the selected decks" value="${esc(fc.q)}" aria-label="Search cards" style="max-width:24rem"><span class="muted">${list.length} cards${list.some((c) => isLow(c.id)) ? `, ${list.filter((c) => isLow(c.id)).length} lower priority` : ''}</span></div>
+      <div class="stack">${list.map((c) => `<details class="qitem"><summary><span>${c.f}</span><span class="row" style="gap:.3rem">${deckPill(c.deck)}${isLow(c.id) ? '<span class="pill">low priority</span>' : ''}${stateTxt(srs.c[c.id])}</span></summary>
+        <div class="model" style="margin-top:.6rem">${c.b}</div><p class="row" style="margin:.5rem 0 0;gap:1rem"><button class="linkbtn" data-act="fc-low" data-v="${c.id}" aria-pressed="${isLow(c.id)}">${isLow(c.id) ? 'Back to normal priority' : 'Mark lower priority'}</button>${c.own ? `<button class="linkbtn" data-act="fc-del" data-v="${c.id}">Delete this card</button>` : ''}</p></details>`).join('')}</div>
     </div>`;
   }
   function navBadge() {
@@ -2234,17 +2245,28 @@
     if (location.hash !== '#cards' || !['study', 'cram'].includes(fc.mode) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.target.closest && ev.target.closest('input, textarea, select')) return;
     const study = fc.mode === 'study';
+    if (study && fc.cur && (ev.key === 'l' || ev.key === 'L')) { ev.preventDefault(); toggleLow(fc.cur.id); return; }
     if (!fc.shown) { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); fc.shown = true; study ? renderStudy() : renderCram(); } return; }
     if (study && /^[1-4]$/.test(ev.key)) { ev.preventDefault(); fcGrade(Number(ev.key)); }
     else if (study && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); fcGrade(3); }
     else if (!study && (ev.key === '1')) { ev.preventDefault(); cramGrade(false); }
     else if (!study && (ev.key === '3' || ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); cramGrade(true); }
   });
+  function toggleLow(id) {
+    if (srs.low[id]) delete srs.low[id]; else srs.low[id] = true;
+    srsSave(); renderCards();
+  }
   function fcAct(act, v, b) {
     switch (act) {
       case 'fc-study': fcGoStudy(); return true;
       case 'fc-show': fc.shown = true; fc.mode === 'cram' ? renderCram() : renderStudy(); return true;
       case 'fc-grade': fcGrade(Number(v)); return true;
+      case 'fc-low': {
+        // Browse re-renders the whole list, so keep the toggled card open.
+        const open = b && b.closest('details'); toggleLow(v);
+        if (open) { const d = [...document.querySelectorAll('#view details.qitem')].find((x) => x.querySelector(`[data-act="fc-low"][data-v="${v}"]`)); if (d) d.open = true; }
+        return true;
+      }
       case 'fc-home': fc.mode = 'home'; fc.cur = null; renderCards(); return true;
       case 'fc-cram': startCram(v); return true;
       case 'fc-cram-grade': cramGrade(v === '1'); return true;
@@ -2263,7 +2285,7 @@
         const s = selDecks(); s.add('mine'); srs.decks = [...s];
         srsSave(); fc.adding = false; renderCards(); navBadge(); return true;
       }
-      case 'fc-del': if (confirm('Delete this card?')) { srs.mine = srs.mine.filter((m) => m.id !== v); delete srs.c[v]; srsSave(); renderCards(); } return true;
+      case 'fc-del': if (confirm('Delete this card?')) { srs.mine = srs.mine.filter((m) => m.id !== v); delete srs.c[v]; delete srs.low[v]; srsSave(); renderCards(); } return true;
       case 'fc-reset': if (confirm('Reset every card back to new? Your own cards and exam date are kept.')) { srs.c = {}; srs.day = { d: today(), n: 0, r: 0 }; srsSave(); renderCards(); navBadge(); } return true;
       case 'notes-go': {
         const go = () => { const el = document.getElementById('note-' + v); if (el) el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); };
