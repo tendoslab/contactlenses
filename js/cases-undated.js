@@ -532,10 +532,10 @@ window.CASES.push(
         phase: 'Complications', topic: 'complications', type: 'mcq',
         q: '"Which one is safer: rigid, soft or Ortho-K lenses?"',
         options: [
-          'Daily-wear RGPs carry the lowest risk of microbial keratitis. Soft daily wear is higher (dailies have the fewest severe cases). Any overnight wear raises the risk several-fold, and Ortho-K, being overnight, sits with the overnight group, with Acanthamoeba cases in children. Each has its own other problems, so match the lens to the patient.',
-          'Ortho-K is the safest because it is only worn while asleep, when the eye is protected by the lids.',
-          'Soft and rigid lenses have the same MK risk; only Ortho-K is different.',
-          'Soft lenses are safest because they cover the whole cornea.',
+          'Daily-wear RGPs carry the lowest microbial keratitis risk and soft daily wear is higher. Any overnight wear, Ortho-K included, raises it several-fold, so match the lens to the patient.',
+          'Ortho-K is the safest: it is worn only during sleep, when the closed lids protect the cornea, and the eye is lens-free all day.',
+          'Soft and rigid daily wear carry the same microbial keratitis risk once hygiene is good. Only Ortho-K differs, because it is worn overnight.',
+          'Soft lenses are the safest: they cover the whole cornea and limbus, shielding it from debris, while RGPs leave the periphery exposed.',
         ],
         answer: 0,
         why: {
