@@ -71,7 +71,7 @@ window.CASES.push(
         phase: 'Materials', topic: 'materials', type: 'mcq',
         q: '"MyDay sphere is quoted at Dk/t 100, but MyDay toric at 80. Same material. Why?"',
         options: [
-          'Dk is a property of the material, but Dk/t depends on thickness. A toric is thicker (ballast zone, thickness differential for stability), so less oxygen gets through. The quoted figure is usually at the centre of a −3.00 lens; at the ballast it\'s lower still.',
+          'Dk belongs to the material, but Dk/t depends on thickness. A toric is thicker (ballast, thickness differential), so less oxygen gets through, and less still at the ballast.',
           'The toric is made in a different stenfilcon formulation with less silicone, because a stiffer material would rotate more.',
           'The toric has a higher water content to stop it dehydrating at the ballast, and more water means a lower Dk in a hydrogel.',
           'Dk/t is measured on the eye for torics but in a lab for spheres, so the numbers aren\'t really comparable.',
@@ -111,10 +111,10 @@ window.CASES.push(
         phase: 'Aftercare', topic: 'complications', type: 'mcq',
         q: 'Two weeks in: a small (0.3 mm) grey-white spot near the RE limbus at 10 o\'clock, epithelium intact (no stain), mild sectoral redness, no pain, VA 6/6. "What is it, and what do you do?"',
         options: [
-          'A small peripheral sterile infiltrate (asymptomatic infiltrative keratitis). Stop wear until it clears, review in a few days, then look for the cause (lens hygiene, fit, solution if not daily) before restarting. Not microbial keratitis: small, peripheral, intact epithelium, no pain.',
-          'Microbial keratitis. Start a topical steroid to quieten the inflammation and refer to ophthalmology within the week.',
-          'A CLPU. Continue wear and add lubricating drops, because CLPUs resolve on their own without changing anything.',
-          'Acanthamoeba keratitis in its earliest stage. Refer same day for corneal scrapes before it spreads.',
+          'A small peripheral sterile infiltrate. Stop wear until it clears, review in a few days, find the cause before restarting. Not MK: small, peripheral, intact epithelium, no pain.',
+          'Microbial keratitis. Start a topical steroid to quieten the inflammation, keep her in lenses for now, and refer to ophthalmology within the week.',
+          'A CLPU. Continue wear and add lubricating drops, because CLPUs resolve on their own without changing anything in the lens or routine.',
+          'Acanthamoeba keratitis in its earliest stage, before pain starts. Refer the same day for corneal scrapes before it spreads deeper.',
         ],
         answer: 0,
         why: {
@@ -177,10 +177,10 @@ window.CASES.push(
         phase: 'Presbyopia', topic: 'presbyopia', type: 'mcq',
         q: '"How do you find her dominant eye, and which method matters for a multifocal?"',
         options: [
-          'Sensory dominance matters more: hold a +1.00 (or +1.50) lens over each eye in turn while she views distance binocularly; the eye where the blur bothers her more is dominant. Sighting dominance (hole-in-card) is quick but doesn\'t always match, and the blur test predicts who tolerates the reading bias better.',
-          'Sighting dominance with a hole-in-card is the gold standard. Sensory testing is only for monovision, not multifocals.',
-          'The eye with the better VA is always dominant, so you don\'t need a separate test.',
-          'Dominance only matters for right-handed patients; for left-handers you give both eyes the same lens.',
+          'Sensory dominance: hold +1.00 over each eye in turn while she views distance with both eyes; the eye where blur bothers her more is dominant. It predicts MF success better than sighting.',
+          'Sighting dominance with a hole-in-card is the gold standard for multifocals. Sensory blur testing is only used for monovision.',
+          'The eye with the better VA is always the dominant eye, so you don\'t need a separate test; give that eye the distance bias.',
+          'Dominance only matters for right-handed patients; for left-handers it\'s unreliable, so you give both eyes the same lens.',
         ],
         answer: 0,
         why: {
@@ -196,7 +196,7 @@ window.CASES.push(
         phase: 'Lens choice', topic: 'presbyopia', type: 'mcq',
         q: '"How do most soft multifocals work, and why does pupil size matter?"',
         options: [
-          'Simultaneous vision: concentric or aspheric zones put distance and near images on the retina at the same time, and the brain suppresses the blurred one. Pupil size decides how much of each zone is used, so small pupils (older, bright light) and large pupils (night) change what she sees. Most dailies are centre-near aspheric.',
+          'Simultaneous vision: zones put distance and near images on the retina together and the brain suppresses the blur. Pupil size sets how much of each zone is used, by day and at night.',
           'Alternating vision: the lens translates up when she looks down, like a bifocal spectacle, so pupil size makes no difference.',
           'Diffractive optics split light into exactly two foci, so pupil size has no effect and halos never happen.',
           'Monovision in a single lens: the top half is distance and the bottom half is near, so it depends on head posture, not on the pupil.',
@@ -215,7 +215,7 @@ window.CASES.push(
         phase: 'Fit', topic: 'fitting', type: 'mcq',
         q: '"The lenses are on. How do you assess her vision with a multifocal?"',
         options: [
-          'Let them settle 10–15 minutes, then test binocularly in normal room lighting with real tasks (phone, computer, distance across the room). Over-refract binocularly with handheld ±0.25 lenses, not in a phoropter, and only refine monocularly if one eye clearly lags.',
+          'Let them settle 10–15 min, then test binocularly in room light with real tasks. Over-refract binocularly with handheld ±0.25 lenses, not a phoropter; go monocular only if needed.',
           'Test each eye monocularly in the phoropter straight away, under dim lighting, and change the add until each eye reads N5 at 40 cm.',
           'Measure high-contrast VA with the room lights off and the chart projected, because that\'s the hardest condition and will show the lens\'s true performance.',
           'Use a full subjective refraction over the lenses and order whatever the phoropter gives, because simultaneous designs behave like single-vision lenses.',
@@ -254,10 +254,10 @@ window.CASES.push(
         phase: 'Troubleshoot', topic: 'presbyopia', type: 'mcq',
         q: '"She says headlights have halos when she drives home at night. Why, and what do you offer?"',
         options: [
-          'At night the pupil dilates and takes in the peripheral zones, so the out-of-focus image adds halos and lowers contrast. Check centration first; then options are a lower add or a distance-biased lens in the dominant eye, or distance-only lenses or specs for long night drives.',
-          'Halos mean the lens is too tight and the cornea is oedematous; refit a flatter base curve and they\'ll go.',
-          'It\'s a sign of early cataract and has nothing to do with the lenses, so refer her to an ophthalmologist.',
-          'Halos happen in the first week only; tell her they always disappear with adaptation, so there\'s nothing to change.',
+          'At night the pupil dilates into the peripheral zones, so the defocused image adds halos. Check centration, then try a lower add or distance bias, or distance lenses for night drives.',
+          'Halos mean the lens is too tight and the cornea is oedematous by the evening; refit a flatter base curve and they\'ll go.',
+          'It\'s a sign of early cataract and has nothing to do with the lenses, so refer her to an ophthalmologist before changing anything.',
+          'Halos happen in the first week only; tell her they always disappear with adaptation, so there\'s nothing to change yet.',
         ],
         answer: 0,
         why: {
@@ -304,10 +304,10 @@ window.CASES.push(
         phase: 'History', topic: 'specialty', type: 'mcq',
         q: '"Why can\'t specs or a soft toric get her RE to 6/6?"',
         options: [
-          'The cornea is irregular (irregular astigmatism and higher-order aberrations like coma). Specs and soft torics only correct regular sphere and cyl. A rigid lens replaces the irregular front surface with a smooth one, and the tear lens fills in the irregularity.',
-          'The cyl is over −3.00 D, and no spectacle or soft lens can correct more than −3.00 DC.',
-          'Cross-linking has made the cornea opaque, so no lens can improve vision beyond 6/12.',
-          'She has amblyopia from the keratoconus, so the best-corrected VA is limited whatever you use.',
+          'The cornea is irregular (irregular cyl and higher-order aberrations like coma), which specs and soft torics can\'t correct. A rigid lens\'s tear lens fills in the irregularity.',
+          'The cyl is over −3.00 D, and no spectacle lens or soft toric can correct more than −3.00 DC, so part of it is always left uncorrected.',
+          'Cross-linking has made the cornea opaque in the treated zone, so no lens of any kind can improve her vision beyond about 6/12.',
+          'She has amblyopia from the keratoconus starting in childhood, so her best-corrected VA is limited whatever lens you use.',
         ],
         answer: 0,
         why: {
@@ -336,10 +336,10 @@ window.CASES.push(
         phase: 'RGP', topic: 'rgp', type: 'mcq',
         q: '"If you fit a corneal RGP, what fluorescein pattern are you aiming for, and what do you avoid?"',
         options: [
-          'Three-point touch: a light feather touch at the apex shared with mid-peripheral bearing, so no single area takes the load. Avoid heavy apical bearing, which is linked to apical scarring and discomfort, and avoid excessive apical clearance with bubbles and a lens that won\'t centre.',
+          'Three-point touch: a light apical touch shared with mid-peripheral bearing. Avoid heavy apical bearing (linked to scarring) and excess apical clearance with bubbles and poor centration.',
           'Heavy apical bearing: pressing on the cone flattens it and slows progression, so the firmer the touch the better.',
-          'Wide apical clearance with no touch anywhere, because any contact with a KC cornea causes scarring.',
-          'An alignment pattern identical to a normal cornea: fit on flat K and accept whatever pattern results.',
+          'Wide apical clearance with no touch anywhere on the cornea, because any contact at all with a KC cornea causes scarring.',
+          'An alignment pattern identical to a normal cornea: fit on flat K as for any RGP and accept whatever pattern results.',
         ],
         answer: 0,
         why: {
@@ -379,8 +379,8 @@ window.CASES.push(
           'Limbal clearance all the way round, with no bearing at the limbus',
           'The landing zone: aligned with the sclera, no blanching of the conjunctival vessels (impingement) and no edge lift',
           'That the lens has settled for at least 20–30 minutes before judging clearance, because it sinks into the conjunctiva',
-          'Lens movement of about 1 mm on each blink, the same as a soft lens',
-          'Fluorescein pattern on the cornea showing three-point touch',
+          'Lens movement of about 1 mm on each blink, the same as a soft lens, so tears can exchange under it',
+          'A fluorescein pattern on the cornea showing a light three-point touch at the apex of the cornea',
         ],
         answers: [0, 1, 2, 3],
         why: {
@@ -395,10 +395,10 @@ window.CASES.push(
         phase: 'Aftercare', topic: 'specialty', type: 'mcq',
         q: '"At the 1-month review she says vision goes foggy after a few hours. Why, and what do you do?"',
         options: [
-          'Midday fogging: debris and mucin build up in the tear reservoir behind the lens. She can remove and refill with fresh preservative-free saline midway through the day; also check for excess clearance or a poor landing that lets tear debris in, and treat lid disease.',
-          'The lens is too loose and moving; make every curve steeper so it moves less.',
-          'It\'s corneal oedema from too little clearance; double the central clearance to 800 µm.',
-          'She\'s using the wrong solution to clean it; switching to a different MPS will fix it.',
+          'Midday fogging: debris and mucin build up in the tear reservoir. She can remove and refill with fresh preservative-free saline midday; check for excess clearance or a poor landing.',
+          'The lens is too loose and moving on each blink, which stirs debris into the tears; make every curve steeper so it moves less.',
+          'It\'s corneal oedema from too little clearance under the lens; double the central clearance to about 800 µm.',
+          'She\'s using the wrong solution to clean it, which leaves a film on the lens; switching to a different MPS will fix it.',
         ],
         answer: 0,
         why: {
@@ -414,10 +414,10 @@ window.CASES.push(
         phase: 'Oxygen', topic: 'materials', type: 'mcq',
         q: '"How do you keep her cornea healthy under a scleral?"',
         options: [
-          'Oxygen has to get through the lens and the tear reservoir, so use a high-Dk material (100+), keep the lens as thin as practical and avoid excessive clearance. Watch for oedema (microcysts, striae, haze), especially in grafts or low endothelial cell counts.',
-          'Oxygen comes from the tear exchange under the lens with each blink, so you want lots of movement and a loose landing.',
-          'Use a low-Dk PMMA scleral, because it\'s thinner and stiffer and the cornea gets oxygen from the aqueous anyway.',
-          'Sclerals sit on the sclera, so the cornea isn\'t affected and oxygen doesn\'t need to be considered.',
+          'Oxygen must pass through the lens and the tear reservoir: a high-Dk material (100+), a thin lens and no excess clearance. Watch for oedema, especially with grafts or low cell counts.',
+          'Oxygen comes from the tear exchange under the lens with each blink, so you want plenty of movement and a loose landing zone.',
+          'Use a low-Dk PMMA scleral, because it\'s thinner and stiffer, and the cornea gets most of its oxygen from the aqueous anyway.',
+          'Sclerals rest on the sclera, so the cornea isn\'t affected, and oxygen doesn\'t need to be considered when choosing a material.',
         ],
         answer: 0,
         why: {
@@ -433,10 +433,10 @@ window.CASES.push(
         phase: 'Specialty', topic: 'specialty', type: 'mcq',
         q: '"What did cross-linking do to her cornea, and does it change your lens plan?"',
         options: [
-          'Riboflavin plus UVA creates extra bonds between stromal collagen fibres, stiffening the cornea to halt progression. It isn\'t a cure: she still needs a rigid lens for vision. Wait until the cornea is stable (often around 3 months) before the final fit, as the topography can flatten a little.',
-          'It reshaped the cornea back to normal, so she can now wear standard soft spherical lenses.',
-          'It removed the cone, like a corneal transplant, so the lens must be fitted as for a graft.',
-          'Cross-linked corneas can never wear contact lenses again, so specs are the only option.',
+          'Riboflavin plus UVA adds bonds between collagen fibres, stiffening the cornea to halt progression. Not a cure: she still needs a rigid lens. Wait until stable (about 3 months).',
+          'It reshaped the cornea back to a normal shape, so the cone is gone and she can now wear standard soft spherical lenses.',
+          'It removed the cone tissue, like a corneal transplant does, so the lens must now be fitted as for a graft patient.',
+          'Cross-linked corneas can never wear contact lenses again, because the treated stroma is too fragile, so specs only.',
         ],
         answer: 0,
         why: {
@@ -475,9 +475,9 @@ window.CASES.push(
         phase: 'Materials', topic: 'materials', type: 'mcq',
         q: '"Why does Dk go up with water content in a hydrogel, but down in a silicone hydrogel?"',
         options: [
-          'In a hydrogel, oxygen travels through the water phase, so more water means more Dk (roughly exponentially). In a SiHy, oxygen travels mainly through the silicone phase; adding water dilutes the silicone, so Dk usually falls as water rises.',
-          'Silicone hydrogels contain no water, so their Dk can\'t depend on water content at all.',
-          'Water blocks oxygen in both materials; hydrogels only look more permeable because they are thinner.',
+          'In a hydrogel, oxygen travels through the water, so more water means more Dk. In a SiHy it travels through the silicone; more water dilutes the silicone, so Dk usually falls.',
+          'Silicone hydrogels contain no water at all, so their Dk can\'t depend on water content; it is set entirely by the silicone.',
+          'Water blocks oxygen in both materials; hydrogels only look more permeable because they are made thinner than SiHys.',
           'In both materials Dk rises with water; SiHys only appear different because they\'re measured at a different temperature.',
         ],
         answer: 0,
@@ -507,10 +507,10 @@ window.CASES.push(
         phase: 'Fit', topic: 'fitting', type: 'mcq',
         q: '"How much of the tear film is exchanged under a lens with each blink: soft vs RGP?"',
         options: [
-          'Soft: about 1–2% per blink. RGP: about 10–20% per blink. That\'s why soft lens wearers depend on lens Dk/t, and why an immobile soft lens traps debris and inflammatory cells.',
-          'Soft: about 20%; RGP: about 1%, because soft lenses move more.',
-          'Both about 50%, because the blink pumps tears equally under any lens.',
-          'None under either lens; oxygen only comes through the lens material.',
+          'Soft: about 1–2% per blink. RGP: about 10–20%. That\'s why soft wearers depend on lens Dk/t, and why an immobile soft lens traps debris.',
+          'Soft: about 20%; RGP: about 1%, because the larger soft lens moves more and pumps more tears on each blink.',
+          'Both about 50%, because the blink pumps tears equally under any lens, whatever its size or rigidity.',
+          'None under either lens; oxygen only reaches the cornea through the lens material itself.',
         ],
         answer: 0,
         why: {
@@ -526,10 +526,10 @@ window.CASES.push(
         phase: 'Complications', topic: 'complications', type: 'mcq',
         q: '"A thin, high-water hydrogel wearer has an arc of punctate staining in the inferior cornea. What is it?"',
         options: [
-          'Pervaporation staining (the "smile" stain): water evaporates from the front of a thin high-water lens, which then draws water from the post-lens tear film and desiccates the inferior epithelium, where exposure and a poor blink are worst. Fix: thicker or lower-water lens, SiHy, or a daily with better wettability.',
-          'SEAL: a superior arcuate epithelial lesion caused by a stiff lens; switch to a higher modulus.',
-          'Solution toxicity from a preservative, which always presents as an inferior arc.',
-          '3 and 9 staining from a lens that rides too high, so refit a smaller diameter.',
+          'Pervaporation ("smile") staining: a thin high-water lens loses water at the front, draws it from the post-lens tears and dries the inferior epithelium. Fix: thicker, lower-water or SiHy.',
+          'SEAL: an arcuate epithelial lesion caused by a stiff lens pressing on the cornea; switch her to a higher-modulus lens.',
+          'Solution toxicity from a preservative, which always presents as an inferior arc where the solution pools.',
+          '3 and 9 staining from a lens that rides too high and exposes the lower cornea, so refit with a smaller diameter.',
         ],
         answer: 0,
         why: {
@@ -545,10 +545,10 @@ window.CASES.push(
         phase: 'Care', topic: 'care', type: 'mcq',
         q: '"Some solutions used to say \'no rub\'. Why do we still insist on rub and rinse?"',
         options: [
-          'Rubbing and rinsing removes most of the deposits and microbes before disinfection even starts, and disinfectants work far less well on biofilm. The outbreaks of Fusarium (2006) and Acanthamoeba (2007) keratitis linked to two MPS products, with no-rub regimens and topping off, pushed the profession back to rub and rinse.',
-          'Rubbing is only needed for RGP lenses; soft lens MPS really is no-rub.',
-          'It\'s only a marketing instruction; the disinfectant does all the work regardless of rubbing.',
-          'Rubbing is needed only to remove protein; microbes are killed whether or not you rub.',
+          'Rubbing and rinsing removes most deposits and microbes before disinfection starts, and disinfectants work poorly on biofilm. The 2006–07 Fusarium and Acanthamoeba outbreaks proved it.',
+          'Rubbing is only needed for RGP lenses, whose surface holds deposits; soft lens MPS really is no-rub, as the lens is porous.',
+          'It\'s only a marketing instruction; the disinfectant does all the work regardless of rubbing, given the full soak time.',
+          'Rubbing is needed only to remove protein deposits for comfort; microbes are killed whether or not you rub.',
         ],
         answer: 0,
         why: {
@@ -564,10 +564,10 @@ window.CASES.push(
         phase: 'Care', topic: 'care', type: 'mcq',
         q: '"How does AOSEPT Plus neutralise, and what happens if a patient puts it in an ordinary flat case?"',
         options: [
-          'The platinum-coated disc in the special case catalyses 3% H₂O₂ into water and oxygen over about 6 hours. In a flat case there\'s no catalyst, so the solution stays at full strength: severe stinging, pain and epithelial damage when the lens goes in.',
-          'It neutralises itself on contact with air, so any case works as long as the lid is left open.',
-          'A catalase tablet is added after 6 hours; in a flat case it just neutralises more slowly.',
-          'Peroxide is safe on the eye at 3%, so the case only matters for comfort.',
+          'The platinum disc in the case catalyses 3% H₂O₂ into water and oxygen over about 6 hours. In a flat case it stays at full strength: severe stinging and epithelial damage.',
+          'It neutralises itself on contact with air, so any case works as long as the lid is left open overnight.',
+          'A catalase tablet is added after 6 hours; in a flat case it just neutralises more slowly, so give it 8 hours.',
+          'Peroxide is safe on the eye at 3%, so the special case only matters for comfort, not for safety.',
         ],
         answer: 0,
         why: {
@@ -614,10 +614,10 @@ window.CASES.push(
         phase: 'RGP', topic: 'rgp', type: 'mcq',
         q: '"Ks 43.00/44.00, Rx −8.00/−1.00 x180. Will a spherical RGP correct the cyl? Show me."',
         options: [
-          'Yes. Corneal cyl is 1.00 D WTR; refractive cyl at the cornea is −0.82 D (−8.00 → −7.30, −9.00 → −8.12). They nearly match, so the astigmatism is corneal and the tear lens neutralises it, leaving about 0.20 D residual.',
-          'No. A spherical RGP can only correct corneal cyl up to 0.50 D; above that you need a back toric.',
+          'Yes. Corneal cyl is 1.00 D WTR; refractive cyl at the cornea is −0.82 D (−7.30 and −8.12). They nearly match, so it\'s corneal and the tear lens neutralises it.',
+          'No. A spherical RGP can only correct corneal cyl up to 0.50 D; above that the tear lens fails and you need a back toric.',
           'No. The refractive cyl is larger than the corneal cyl, so most of the astigmatism is lenticular and stays uncorrected.',
-          'Yes, but only because the RGP flexes on the eye to take up the corneal shape, like a soft lens.',
+          'Yes, but only because the RGP flexes on the eye to take up the corneal shape, like a soft lens does.',
         ],
         answer: 0,
         why: {
@@ -652,10 +652,10 @@ window.CASES.push(
         phase: 'Optics', topic: 'rx', type: 'mcq',
         q: '"Why does everything look small in her specs, and by about how much?"',
         options: [
-          'A −8.00 D spectacle 12 mm in front of the eye minifies the retinal image: spectacle magnification ≈ 1 ÷ (1 − d·F) = 1 ÷ 1.096 ≈ 0.91, so about 9% smaller. A contact lens at the cornea removes most of that, so images look bigger and VA often improves.',
-          'About 1% smaller: vertex distance only matters above ±12 D.',
+          'A −8.00 D spectacle at 12 mm minifies: SM ≈ 1 ÷ (1 − d·F) = 1 ÷ 1.096 ≈ 0.91, about 9% smaller. A contact lens removes most of that.',
+          'About 1% smaller, because vertex distance only starts to matter above ±12 D, so she shouldn\'t notice much.',
           'About 25% smaller, because minification is roughly 3% per dioptre at any vertex distance.',
-          'The image isn\'t smaller; minus lenses only make things look further away.',
+          'The image isn\'t smaller at all; minus lenses only make things look further away, not smaller.',
         ],
         answer: 0,
         why: {
@@ -671,8 +671,8 @@ window.CASES.push(
         phase: 'Fit', topic: 'rgp', type: 'mcq',
         q: '"The lens sits high, tucked under the top lid, and moves with the blink. Is that a problem? And what if it rides too high?"',
         options: [
-          'A high-minus lens has a thick edge that the upper lid grips: a lid-attachment fit, which is often desirable (comfortable, stable, good movement). If it rides too high and the optic zone clears the pupil, thin the edge with a plus-carrier lenticular, or flatten or enlarge the lens to change the lid interaction.',
-          'Any lens under the top lid is too tight; steepen the BOZR by 0.20 mm.',
+          'The thick high-minus edge is gripped by the lid: a lid-attachment fit, often desirable. If it rides so high the optic zone clears the pupil, thin the edge with a plus carrier.',
+          'Any lens tucked under the top lid is too tight and binding; steepen the BOZR by 0.20 mm so it drops and centres.',
           'It means the lens is too small; increase the BOZR and add a minus carrier (myoflange) to thicken the edge.',
           'High-riding lenses cause 3 and 9 staining every time, so switch her straight back to soft lenses.',
         ],
@@ -723,10 +723,10 @@ window.CASES.push(
         phase: 'Care', topic: 'care', type: 'mcq',
         q: '"Why can\'t she just use her old soft lens MPS on the RGP, or an RGP solution on soft lenses?"',
         options: [
-          'RGP systems have stronger (sometimes abrasive) cleaners and viscous conditioners/wetting agents designed for rigid, hydrophobic-prone surfaces. Soft MPS may not wet or condition the RGP well. Going the other way, some RGP preservatives (e.g. benzalkonium chloride, chlorhexidine) bind into soft lenses and cause toxicity, and abrasive cleaners damage them.',
-          'They are the same chemicals with different labels; it\'s purely marketing.',
-          'Soft lens MPS dissolves RGP materials, which are made of the same polymer as soft lenses.',
-          'RGP solutions contain no disinfectant, so they\'re only for storage.',
+          'RGP systems have stronger cleaners and viscous conditioners for rigid surfaces; soft MPS may not wet an RGP well. RGP preservatives bind into soft lenses and cause toxicity.',
+          'They are the same chemicals with different labels and bottle sizes; the split between soft and RGP is purely marketing.',
+          'Soft lens MPS dissolves RGP materials over time, because RGPs are made of the same polymer as soft lenses.',
+          'RGP solutions contain no disinfectant, so they\'re only for storage and would leave a soft lens contaminated.',
         ],
         answer: 0,
         why: {

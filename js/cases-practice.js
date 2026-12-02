@@ -357,7 +357,7 @@ window.CASES.push(
         phase: 'Specular reflection', topic: 'complications', type: 'mcq',
         q: '"How do you see the endothelium on the slit lamp?"',
         options: [
-          'Specular reflection: illumination and microscope equal and opposite about the normal (about 60° apart), narrow-to-moderate beam, highest magnification (~40×). Find the bright epithelial reflex, then focus back to the dimmer endothelial reflex next to it.',
+          'Specular reflection: light and microscope equal and opposite about the normal (~60° apart), narrow beam, ~40×. Find the bright epithelial reflex, then focus back to the endothelium.',
           'Direct optic section at 45° with low magnification (10×) and a wide beam; the endothelium shows as a hazy roughness at the back of the section.',
           'Retro-illumination off the iris with the beam decoupled; the endothelial cells show up as dark dots in the reflected light, the same way microcysts do.',
           'Sclerotic scatter: aim a wide beam at the limbus and look at the central cornea with the naked eye; abnormal endothelium glows against a dark cornea.',
