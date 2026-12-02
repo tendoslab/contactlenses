@@ -1,4 +1,4 @@
-/* Cases rebuilt from the 5th-year CL orals notes (examiner question lists), Lily's
+/* Cases rebuilt from the 2019 CL orals notes ("5th-Year-CL-Orals.pdf": examiner question lists), Lily's
  * commonly-asked list, and the aftercare cases in the CL orals study doc.
  * Same schema as cases-2025.js. Optional `findings` shows K readings or slit-lamp
  * findings under the Rx. An `rx` step with `axis: []` expects a DS answer.
@@ -9,7 +9,7 @@ window.CASES = window.CASES || [];
 window.CASES.push(
   // ------------------------------------------------------------------ MICHAEL
   {
-    id: 'mic-myope-reading', cat: 'soft', source: 'Orals notes · Michael', title: 'Myopic student who can\'t read in CLs',
+    id: 'mic-myope-reading', cat: 'soft', source: '2019 orals · Michael', title: 'Myopic student who can\'t read in CLs',
     theme: 'Myopes miserable · accommodation and convergence · why CLs for myopes',
     patient: '19 y/o university student. Moderate myope, wears soft spherical CLs. Says reading and study are hard work in her lenses, fine in her glasses.',
     spec: { R: [-5.75, 0, 180], L: [-5.75, 0, 180] },
@@ -102,7 +102,7 @@ window.CASES.push(
   },
 
   {
-    id: 'mic-keratoconus', cat: 'specialty', source: 'Orals notes · Michael', title: 'Keratoconus: types, stages and lens choice',
+    id: 'mic-keratoconus', cat: 'specialty', source: '2019 orals · Michael', title: 'Keratoconus: types, stages and lens choice',
     theme: 'KC onset types · staging · specs vs soft vs RGP · why no 6/6 in the phoropter',
     patient: 'Patient with moderate keratoconus. The examiner shows a fluorescein picture of an RGP on a keratoconic cornea.',
     findings: 'Topography: inferior steepening with an asymmetric bowtie; steepest K about 50 D (example value).',
@@ -186,7 +186,7 @@ window.CASES.push(
   },
 
   {
-    id: 'mic-slides', cat: 'aftercare', source: 'Orals notes · Michael', title: 'Slides: what\'s on the lens, and what happens after a blink?',
+    id: 'mic-slides', cat: 'aftercare', source: '2019 orals · Michael', title: 'Slides: what\'s on the lens, and what happens after a blink?',
     theme: 'Pre-lens tear film fringes · deposits vs mucin · tight vs loose VA · soft toric indication',
     patient: 'A monthly soft lens wearer in the 2nd week of a month, sleeping in the lenses. Slit-lamp video shows coloured patterns and a "blob" moving in the pre-lens tear film.',
     spec: {},
@@ -265,7 +265,7 @@ window.CASES.push(
 
   // ------------------------------------------------------------------ JOSEPH (MICHAEL)
   {
-    id: 'jos-soft-toric-rgp-maths', cat: 'rgp', source: 'Orals notes · Michael (Joseph)', title: 'Soft toric procedure, SiHy names and RGP maths',
+    id: 'jos-soft-toric-rgp-maths', cat: 'rgp', source: '2019 orals · Michael (Joseph)', title: 'Soft toric procedure, SiHy names and RGP maths',
     theme: 'Toric fitting steps · DD and reusable SiHys · BC change · residual cyl',
     patient: 'Patient wants to be fitted with soft toric lenses. (The notes give one Rx; treat it as both eyes.)',
     spec: { R: [-3.5, -0.75, 40], L: [-3.5, -0.75, 40] },
@@ -354,7 +354,7 @@ window.CASES.push(
 
   // ------------------------------------------------------------------ JUDY
   {
-    id: 'judy-diabetic-chef', cat: 'soft', source: 'Orals notes · Judy', title: 'Diabetic chef on anti-allergy drops',
+    id: 'judy-diabetic-chef', cat: 'soft', source: '2019 orals · Judy', title: 'Diabetic chef on anti-allergy drops',
     theme: 'Diabetes · hot kitchen · drops with CLs · RGP BC change · striae',
     patient: '39 y/o chef, first-time CL wearer. Type 2 diabetic. Uses anti-allergy eye drops in spring. Wants lenses for work.',
     findings: 'Ks normal and regular (example). Slit lamp: clear.',
@@ -467,7 +467,7 @@ window.CASES.push(
 
   // ------------------------------------------------------------------ LILY
   {
-    id: 'lily-low-sph-high-cyl-add', cat: 'presbyopia', source: 'Orals notes · Lily', title: 'Low sphere, high cyl, high add',
+    id: 'lily-low-sph-high-cyl-add', cat: 'presbyopia', source: '2019 orals · Lily', title: 'Low sphere, high cyl, high add',
     theme: 'Toric multifocal limits · rotation and thickness · RGP and monovision options',
     patient: '58 y/o wants to try contact lenses for work and social use. Similar Rx in both eyes (the notes give one eye).',
     spec: { R: [1.0, -5.0, 160], L: [1.0, -5.0, 160], add: 3.25 },
@@ -545,7 +545,7 @@ window.CASES.push(
   },
 
   {
-    id: 'lily-high-plus-toric', cat: 'soft', source: 'Orals notes · Lily', title: 'High-plus toric: hypoxia, microcysts and a bitoric',
+    id: 'lily-high-plus-toric', cat: 'soft', source: '2019 orals · Lily', title: 'High-plus toric: hypoxia, microcysts and a bitoric',
     theme: 'Biofinity XR toric · why vertex changes plus · hypoxia by layer · microcysts · Mandell–Moore bitoric',
     patient: '30 y/o hyperope, wants contact lenses full-time. Lily\'s pattern: "what else?" until you run out.',
     findings: 'Ks R 41.50 @180 / 44.50 @90 (example values for the bitoric step).',
@@ -684,7 +684,7 @@ window.CASES.push(
 
   // ------------------------------------------------------------------ ERIC PAPAS
   {
-    id: 'eric-presbyope-materials', cat: 'presbyopia', source: 'Orals notes · Eric', title: '46-year-old can\'t read: options, materials and care',
+    id: 'eric-presbyope-materials', cat: 'presbyopia', source: '2019 orals · Eric', title: '46-year-old can\'t read: options, materials and care',
     theme: 'Presbyopic options · toric MF · discomfort · SiHy vs hydrogel · PureMoist · MPS vs peroxide · when rigid',
     patient: '46 y/o long-term monthly soft lens wearer, now struggling to read. Later the examiner says she turns out to need a toric multifocal, then that she\'s getting end-of-day discomfort.',
     spec: {},
