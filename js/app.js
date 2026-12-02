@@ -169,16 +169,17 @@
   const sim = {
     view: 'start', mode: 'cases',
     cats: new Set(Object.keys(CATS)), topics: new Set(Object.keys(TOPICS)),
-    sources: new Set(['2026', '2025', '2023', '2022', 'undated', 'notes', 'pred']), pool: 'all', count: 0,
+    sources: new Set(['2026', '2025', '2023', '2022', '2019', 'undated', 'notes', 'pred']), pool: 'all', count: 0,
     items: [], i: 0, score: 0, max: 0, results: [],
     perm: null, picked: new Set(), last: null,
   };
 
   // Sources are tick boxes: any mix of the past orals, the undated orals, the notes and the predicted cases.
-  // Undated orals: real examiner questions with no year (the 5th-year examiner lists, Lily's commonly-asked
-  // list, Narelle's orals list and "CL ORALS QUESTIONS.pdf"). Study docs, the practice doc, slides and the
+  // 2019 orals: the examiner question lists in "5th-Year-CL-Orals.pdf" (Michael, Judy, Lily, Eric).
+  // Undated orals: real examiner questions with no year (Lily's commonly-asked list, Narelle's orals list
+  // and "CL ORALS QUESTIONS.pdf"). Study docs, the practice doc, slides and the
   // past-paper booklet stay under notes.
-  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2023', '2023 orals'], ['2022', '2022 orals'], ['undated', 'Orals, undated'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted']];
+  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2023', '2023 orals'], ['2022', '2022 orals'], ['2019', '2019 orals'], ['undated', 'Orals, undated'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted']];
   const UNDATED = /^(Orals notes|Orals Qs|Lily ·)/;
   const sourceOf = (c) => (c.source.startsWith('Predicted') ? 'pred' : /^20\d\d/.test(c.source) ? c.source.slice(0, 4) : UNDATED.test(c.source) ? 'undated' : 'notes');
   const allSources = () => sim.sources.size === SOURCES.length;
@@ -1076,7 +1077,7 @@
     const cls = (v) => (/wrong|unsafe|not made/i.test(v) ? 'bad' : /fine/i.test(v) ? 'good' : 'warn');
     view.innerHTML = `<div class="fade">
     <section class="hero"><div><p class="label">Fact check</p><h1>What the student notes got wrong</h1>
-    <p>The 2022, 2023, 2025 and 2026 notes are student recollections and answers, written under pressure. These are the claims that needed correcting or updating. The case answer keys already use the corrected versions.</p></div></section>
+    <p>The 2019, 2022, 2023, 2025 and 2026 notes are student recollections and answers, written under pressure. These are the claims that needed correcting or updating. The case answer keys already use the corrected versions.</p></div></section>
     <div class="stack">${FACTCHECK.map((f) => `<article class="card fc"><div class="row" style="gap:.5rem"><span class="pill ${cls(f.verdict)}">${esc(f.verdict)}</span></div>
       <p class="claim">"${esc(f.claim)}"</p><p style="margin:0">${esc(f.fix)}</p></article>`).join('')}</div>
     <section class="card stack" style="margin-top:2rem"><h2 style="font-size:1.15rem">Sources checked</h2>
@@ -1118,13 +1119,13 @@
   const companion = (m = mon()) => { const p = partnerById(m.active); return p && Object.assign({}, p, { rank: rankOf(m.level) }); };
   const wildRe = {};
   const inPool = (w, c) => (wildRe[w.id] = wildRe[w.id] || new RegExp(w.match, 'i')).test(`${c.title} ${c.theme || ''}`);
-  // Rarity follows the exam: common when 3 or more cases from the 2022, 2023, 2025 and 2026 orals match the creature,
+  // Rarity follows the exam: common when 3 or more cases from the 2019, 2022, 2023, 2025 and 2026 orals match the creature,
   // uncommon for 1 or 2, and rare when only the notes, practice doc and slides cover it.
   MON.wild.forEach((w) => {
     w.asked = CASES.filter((c) => inPool(w, c) && /^20\d\d/.test(c.source)).length;
     w.tier = w.tier || (w.asked >= 3 ? 1 : w.asked ? 2 : 3);
   });
-  const askedLine = (w) => (w.asked ? `In ${w.asked} case${w.asked === 1 ? '' : 's'} from the 2022, 2023, 2025 and 2026 orals` : 'Only in the notes, practice doc and slides so far');
+  const askedLine = (w) => (w.asked ? `In ${w.asked} case${w.asked === 1 ? '' : 's'} from the 2019, 2022, 2023, 2025 and 2026 orals` : 'Only in the notes, practice doc and slides so far');
   let hunt = null, lastCat = null;
 
   // The partner sent out when the one in battle faints: the highest level of those still standing.
