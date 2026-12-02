@@ -185,7 +185,7 @@ window.CASES.push(
         phase: 'Pick ONE lens', topic: 'rgp', type: 'mcq',
         q: `"In a regular high-cyl patient, which is better, soft or RGP? Why?" (A 2023 student went down the RGP route here and said "she smashed me": know the why.)`,
         options: [
-          `RGP. The tear lens trapped behind a rigid lens has nearly the same refractive index as the cornea, so it neutralises most of the corneal cyl optically, and the lens keeps its own shape instead of draping. Vision doesn't depend on a soft toric rotating correctly, and powers beyond stock soft ranges are easy.`,
+          `RGP. The tear lens behind a rigid lens has nearly the cornea's index, so it neutralises most corneal cyl, and the lens keeps its shape. Vision doesn't rely on a soft toric staying on axis.`,
           `Soft. A soft toric corrects the full cyl at any power and is just as sharp, because the material conforms to the cornea and so its back surface copies the corneal toricity exactly, with no rotation issues.`,
           `RGP, because rigid materials have a higher refractive index than soft lenses, so the lens itself bends light more strongly and corrects more cyl per millimetre of thickness.`,
           `Soft, because RGP lenses only correct spherical errors: any cyl over 2.00 D needs a soft toric and RGPs are reserved for keratoconus.`,
@@ -206,7 +206,7 @@ window.CASES.push(
         phase: 'RGP design', topic: 'rgp', type: 'mcq',
         q: `Corneal cyl 4.75 D (41.50 @ 180, 46.25 @ 90). Refractive cyl at the corneal plane is about -4.60 D. "Which RGP design, and why?"`,
         options: [
-          `SPE bitoric. Corneal cyl is over 2.00 D so the back surface must be toric to fit, and refractive cyl is about equal to corneal cyl (residual ≈ 0), so the front cyl only has to cancel the induced cyl. It behaves like a sphere optically, so rotation doesn't affect vision.`,
+          `SPE bitoric. Corneal cyl over 2.00 D needs a toric back to fit, and refractive ≈ corneal cyl, so the front only cancels the induced cyl. It acts like a sphere, so rotation doesn't blur.`,
           `Spherical RGP. The tear lens neutralises all 4.75 D of corneal cyl, so a spherical lens gives perfect vision, and the fit will be stable on any cornea up to 6.00 D of toricity.`,
           `Front-surface toric with prism ballast. Residual cyl is the problem, so the back can stay spherical and the front corrects the remainder; the prism holds the axis.`,
           `Back-surface toric. Any cornea over 2.00 D gets a BST and the induced cyl it creates is always helpful, whatever the refractive cyl.`,
@@ -226,7 +226,7 @@ window.CASES.push(
         phase: 'RGP design', topic: 'rgp', type: 'mcq',
         q: `"How does a toric RGP stabilise on the eye? How do you pick the back curves?"`,
         options: [
-          `A BST or bitoric is held by its toric back surface lining up with the toric cornea, like a key in a lock: no prism needed. Choose the BOZRs flatter than K by Mandell–Moore (for 4.75 D: flat meridian about 0.25 D flatter, steep about 1.25 D flatter) so there's enough tear exchange but still enough alignment to stop rotation.`,
+          `Its toric back lines up with the toric cornea like a key in a lock, so no prism is needed. BOZRs flatter than K by Mandell–Moore: the steep meridian flattened more, for tear exchange.`,
           `Every toric RGP needs 1.5Δ base-down prism and truncation to stay put. Fit both back curves exactly on K so the lens can't move at all, because any movement lets it rotate.`,
           `Toric RGPs stabilise by being larger than the cornea so the lids hold them. Fit both back curves 1.00 D steeper than K so the lens vaults the cornea and can't rotate.`,
           `They don't need stabilising: rigid lenses never rotate because the upper lid holds them at 12 o'clock. Pick the back curve from the flat K only and order a spherical back.`,
@@ -267,7 +267,7 @@ window.CASES.push(
         phase: 'Complications', topic: 'complications', type: 'mcq',
         q: `"What complications are exclusive to RGPs? What exactly causes 3 and 9 o'clock staining?"`,
         options: [
-          `3 and 9 staining, lens binding/adherence, corneal warpage, RGP-induced ptosis, dellen, VLK. 3 and 9 staining: the lens edge holds the lids off the peripheral cornea at 3 and 9, so the blink can't spread tears there (bridging), worse with incomplete blinks, excess or too little edge lift, thick edges or a low-riding lens; the area dries and stains.`,
+          `3 and 9 staining, binding, warpage, RGP ptosis, dellen, VLK. 3 and 9: the edge holds the lids off the cornea there (bridging), so the blink can't spread tears and it dries.`,
           `SEAL, CLPC and CLARE are the RGP-specific problems. 3 and 9 staining is caused by preservative toxicity from RGP solutions, which pools at the lens edge.`,
           `Only lens loss. 3 and 9 staining is caused by hypoxia, because PMMA blocks oxygen at the lens edge, so it only happens with old PMMA lenses.`,
           `Giant papillary conjunctivitis is the only RGP-specific problem. 3 and 9 staining is an infection that starts at the limbus and needs antibiotics.`,
@@ -336,7 +336,7 @@ window.CASES.push(
         phase: 'Presbyopia', topic: 'presbyopia', type: 'mcq',
         q: `"How does an RGP multifocal work? Is it the same as a soft multifocal?"`,
         options: [
-          `Not quite. Translating (alternating) RGPs have a distance segment on top and near below: the lower lid holds the lens as the eye looks down, so the pupil moves into the near zone (truncation or prism keeps it oriented). Simultaneous RGPs (aspheric back surface, usually centre-distance) work like soft multifocals: both images at once and the brain picks.`,
+          `Not quite. Translating RGPs have distance above, near below: the lower lid holds the lens on downgaze so the pupil moves into the near zone. Aspheric RGPs are simultaneous, like soft ones.`,
           `Yes, identical: all multifocals are simultaneous-vision lenses with a centre-near zone, and translation is impossible because rigid lenses don't move on the eye.`,
           `RGP multifocals work by making the lens slightly steep so it flexes on the blink, producing extra plus for reading each time the patient blinks.`,
           `RGP multifocals use a diffractive grating like an IOL, splitting light 50/50 between distance and near; soft multifocals use translation instead.`,
@@ -376,10 +376,10 @@ window.CASES.push(
         phase: 'Presbyopia', topic: 'presbyopia', type: 'mcq',
         q: `"How do you determine dominance? Which kind, and why that one?"`,
         options: [
-          `Sensory dominance: with the distance Rx in a trial frame, both eyes open, the patient looks at a distance target while you hold +1.50 over one eye then the other. The eye where the blur bothers them more is dominant, so it gets distance. Sensory beats sighting dominance because it's measured binocularly with blur, which is what monovision or a MF demands.`,
-          `Sighting dominance with the hole-in-card (Miles) test is the only valid method because it's measured monocularly, which is how the patient uses each lens.`,
-          `Measure the VA of each eye: the eye with the better VA is dominant and gets the near lens, because it can tolerate more blur.`,
-          `Ask which hand the patient writes with: the same-side eye is dominant and gets distance.`,
+          `Sensory: distance Rx, both eyes open, +1.50 held over each eye in turn at distance; the eye whose blur bothers them more is dominant and gets distance. It tests binocular blur, as MF/MV do.`,
+          `Sighting dominance with the hole-in-card (Miles) test is the only valid method, because it's measured monocularly, which is how the patient uses each lens.`,
+          `Measure the VA of each eye: the eye with the better VA is dominant and gets the near lens, because it can tolerate more blur at distance.`,
+          `Ask which hand the patient writes with: the eye on the same side is dominant, so it gets the distance lens and the other eye near.`,
         ],
         answer: 0,
         why: {
@@ -406,10 +406,10 @@ window.CASES.push(
         phase: 'Pick ONE lens', topic: 'lenschoice', type: 'mcq',
         q: `"Which lens would you give for distance? And a toric multifocal option?"`,
         options: [
-          `Single vision: Biofinity toric (or MyDay toric for part-time wear): +4.25/-1.25 x170, +3.25/-2.25 x10. Toric multifocal: Biofinity toric multifocal (SiHy, 5° axes, cyl to -5.75) or Proclear Multifocal Toric (hydrogel), with a D lens in the dominant eye and N in the other as needed.`,
-          `Air Optix Night & Day for both eyes, because high plus needs high Dk/t and the cyl is low enough to leave uncorrected.`,
-          `Biofinity XR toric for both, because +4.25 is beyond the range of every standard toric lens.`,
-          `There is no toric multifocal soft lens, so this patient has to have monovision or RGPs.`,
+          `Single vision: Biofinity toric (or MyDay toric part-time), +4.25/-1.25 x170, +3.25/-2.25 x10. Toric MF: Biofinity toric multifocal or Proclear Multifocal Toric, D lens dominant.`,
+          `Air Optix Night & Day for both eyes, because high plus needs a high Dk/t, and the cyl is low enough to leave uncorrected for distance.`,
+          `Biofinity XR toric for both, because +4.25 is beyond the sphere range of every standard toric lens. No toric multifocal exists.`,
+          `There is no toric multifocal soft lens, so for near this patient has to have monovision in Biofinity toric or switch to RGPs.`,
         ],
         answer: 0,
         why: {
@@ -425,10 +425,10 @@ window.CASES.push(
         phase: 'Toric stability', topic: 'fitting', type: 'mcq',
         q: `"Both lenses rotate 10° nasally. What's your final lens, and how will it look on the eye?"`,
         options: [
-          `RE nasal is to my right: subtract, x170 → x160. LE nasal is to my left: add, x10 → x20. Final: R +4.25/-1.25 x160, L +3.25/-2.25 x20. On the eye the markings will still sit 10° nasal, and that's correct because the axis allows for it.`,
-          `Nasal is always "add": R x180, L x20. On the eye the markings will sit straight at 6 o'clock.`,
+          `RE nasal is to my right: subtract, x170 → x160. LE nasal is to my left: add, x10 → x20. On the eye the markings will still sit 10° nasal, which is correct.`,
+          `Nasal rotation is always "add", so R x180, L x20. On the eye, the new lenses will sit with their markings straight at 6 o'clock.`,
           `RE subtract, LE add: R x160, L x20, and the markings will now sit straight because you cancelled the rotation.`,
-          `RE add, LE subtract: R x180, L x180 (x0). The markings will still sit 10° nasal.`,
+          `RE add, LE subtract: R x180, L x180 (x0). On the eye, the markings will still sit 10° nasal, and that is expected.`,
         ],
         answer: 0,
         why: {
@@ -445,10 +445,10 @@ window.CASES.push(
         phase: 'Extended wear', topic: 'ew', type: 'mcq',
         q: `"What if they want to sleep in the lenses? What concerns you, apart from hypoxia?"`,
         options: [
-          `Microbial keratitis first (overnight wear is the biggest risk factor, about 5–10× daily wear), then inflammatory events: CLARE and CLPU, infiltrates, CLPC; plus hypoxia, lens binding and debris trapped under the lens. If they still insist, a high-Dk SiHy approved for EW, with close reviews.`,
-          `Only hypoxia, and modern SiHy lenses have solved that, so there's no reason to discourage sleeping in any lens.`,
-          `Dryness only: the lens dries out overnight, so they can sleep in any lens as long as they use rewetting drops in the morning.`,
-          `The only risk is the lens falling out during sleep, so tell them to sleep on their back.`,
+          `MK first (overnight wear is the biggest risk factor, 5–10× daily wear), then CLARE, CLPU, infiltrates, CLPC, binding and trapped debris. If they insist: an EW-approved SiHy, close reviews.`,
+          `Only hypoxia, and modern SiHy lenses have solved that, so there's no reason left to discourage sleeping in any SiHy lens.`,
+          `Dryness only: the lens dries out overnight, so they can sleep in any lens as long as they use rewetting drops each morning.`,
+          `The only real risk is the lens falling out or folding during sleep, so tell them to sleep on their back and check it in the morning.`,
         ],
         answer: 0,
         why: {
@@ -500,7 +500,7 @@ window.CASES.push(
         phase: 'Materials', topic: 'materials', type: 'mcq',
         q: `"Why Biofinity over Proclear? What's the difference between hydrogel and silicone hydrogel?"`,
         options: [
-          `Biofinity (comfilcon A) is silicone hydrogel: siloxane carries oxygen, so Dk/t is about 116 for the toric despite only 48% water. Proclear (omafilcon) is a hydrogel: oxygen travels through water, so 62% water still gives a Dk/t of only about 40. High plus, high cyl torics are thick, so oxygen matters here. Proclear's phosphorylcholine resists dehydration, which can suit dry eyes.`,
+          `Biofinity is a SiHy: silicone carries oxygen, so Dk/t ~116 at 48% water. Proclear is a hydrogel: oxygen goes through water, so Dk/t ~40 at 62%. A thick plus toric needs the oxygen.`,
           `Proclear is a silicone hydrogel with higher Dk/t, while Biofinity is a hydrogel that suits dry eyes better because it has more water.`,
           `There's no real difference: both are monthly lenses with the same Dk/t, so choose on price.`,
           `Hydrogel lenses have higher Dk/t than silicone hydrogels because more water carries more oxygen, so Proclear is better for a thick plus lens.`,
@@ -521,10 +521,10 @@ window.CASES.push(
         phase: 'Care', topic: 'care', type: 'mcq',
         q: `"What do you tell someone wearing monthlies, and what solution would you give? Why that one?" (She grilled one student on Biotrue's 4 hours vs Opti-Free's 6.)`,
         options: [
-          `Replace monthly from the day the pack is opened, rub and rinse every night, fresh solution every time, never top up, rinse and air-dry the case, new case every month or so, no water. Opti-Free PureMoist: Polyquad plus Aldox, broad spectrum including fungi and some anti-Acanthamoeba activity, but it needs 6 hours. Biotrue (PHMB + polyquaternium) needs 4 h and can cause SICS with some SiHys.`,
+          `Replace monthly, rub and rinse nightly, fresh solution, never top up, air-dry the case, no water. PureMoist: Polyquad + Aldox, broad spectrum, 6 h. Biotrue is 4 h but PHMB (SICS).`,
           `Monthlies can be worn until they feel uncomfortable. Any solution works, and topping up the case with fresh solution is fine as long as the lenses soak overnight.`,
-          `Biotrue, because it disinfects in 4 hours so it must be twice as strong, and it has no preservatives so it suits everyone.`,
-          `Hydrogen peroxide for everyone, because MPS can't disinfect SiHy lenses at all.`,
+          `Biotrue, because it disinfects in 4 hours, so it must be twice as strong as a 6-hour solution, and it has no preservatives, so it suits everyone.`,
+          `Hydrogen peroxide for everyone, because MPS solutions can't disinfect SiHy lenses at all; silicone blocks the disinfectant.`,
         ],
         answer: 0,
         why: {
@@ -543,10 +543,10 @@ window.CASES.push(
         phase: 'Care', topic: 'care', type: 'mcq',
         q: `"What are the benefits of hydrogen peroxide, and why didn't you choose it for this first-time wearer?"`,
         options: [
-          `Benefits: preservative-free (good for allergies and solution sensitivity), broad-spectrum, better against fungi and Acanthamoeba than MPS, no SICS, cleans while it bubbles. Against it for a first-timer: it must neutralise for 6 hours, unneutralised peroxide in the eye stings and damages the epithelium, they need the special case and can't rinse with it, and the case may not be replaced often enough.`,
-          `Peroxide is only for RGPs, so it can't be used with soft lenses at all.`,
-          `Peroxide is never better than MPS: it has no antimicrobial advantage and is only used because it's cheaper.`,
-          `The only downside is the smell; otherwise it's identical to MPS.`,
+          `Benefits: preservative-free, broad-spectrum, better against fungi and Acanthamoeba, no SICS. Against it for a first-timer: 6 h to neutralise, it burns if inserted early, special case.`,
+          `Peroxide is only approved for RGPs, so it can't be used with soft lenses at all; it would bleach and swell a SiHy lens.`,
+          `Peroxide is never better than MPS: it has no antimicrobial advantage, and it is only used because it's cheaper per month.`,
+          `It has no real benefits over MPS; the only difference is the smell and the bubbling, so it doesn't matter which you choose.`,
         ],
         answer: 0,
         why: {
@@ -562,10 +562,10 @@ window.CASES.push(
         phase: 'Lifestyle', topic: 'lifestyle', type: 'mcq',
         q: `She swims in her Biofinity XR torics. "Why does the lens feel stuck after swimming, and what should she do?"`,
         options: [
-          `Pool and fresh water are hypotonic, so the lens takes up water, steepens and tightens. She should wait 15–20 minutes so tears restore it, use saline drops to loosen it, then remove and discard it. Better still: goggles over the lenses, or dailies (but no stock daily covers -3.25 DC) or Rx goggles.`,
+          `Pool water is hypotonic, so the lens takes up water, steepens and tightens. Wait 15–20 min or use saline drops to loosen it, then remove and discard. Better: goggles or Rx goggles.`,
           `Pool water is hypertonic, so it pulls water out of the lens, which dehydrates and sticks. She should take it out straight away before it dries.`,
-          `Chlorine dissolves the lens surface, so it sticks. Rinse it in tap water to wash the chlorine out.`,
-          `It's a sign the lens is too loose. Refit with a flatter base curve.`,
+          `Chlorine dissolves the lens surface so it sticks to the cornea. She should rinse the lens in tap water to wash the chlorine out, then remove it.`,
+          `It's a sign the lens is too loose and moves too much in the water. Refit her with a flatter base curve so it stays put.`,
         ],
         answer: 0,
         why: {
@@ -600,10 +600,10 @@ window.CASES.push(
         phase: 'Extended wear', topic: 'ew', type: 'mcq',
         q: `"Why are you still worried about hypoxia with EW in a lens that's approved for it?"`,
         options: [
-          `With the eyes closed the cornea only gets about 8% oxygen from the palpebral conjunctiva instead of 21% from air, and the tear pump stops. Even a high-Dk lens then gives the cornea less than it needs overnight (Harvitt–Bonanno ~125 for no stromal anoxia), and this +5.75 toric is far thicker than the -3.00 lens Dk/t is quoted for. So expect overnight oedema, microcysts and limbal redness, and watch for CLARE.`,
-          `I'm not: an approved lens has enough oxygen for any eye overnight, so hypoxia can't happen.`,
-          `Only hydrogel lenses cause hypoxia; silicone hydrogels can't, whatever the thickness.`,
-          `Hypoxia only happens in daytime wear, because blinking pumps tears out from under the lens.`,
+          `Eyes closed, the cornea gets ~8% oxygen instead of 21%, and the tear pump stops. Even a high-Dk lens falls short overnight, and this +5.75 toric is far thicker than the -3.00 reference.`,
+          `I'm not: an approved lens has been tested to give enough oxygen for any eye overnight, so hypoxia can't happen in it.`,
+          `Only hydrogel lenses cause hypoxia; silicone hydrogels can't, whatever their thickness, because the silicone carries all the oxygen needed.`,
+          `Hypoxia only happens in daytime wear, because the blink pumps tears out from under the lens; overnight the lens sits still.`,
         ],
         answer: 0,
         why: {
@@ -629,9 +629,9 @@ window.CASES.push(
         phase: 'Materials', topic: 'materials', type: 'mcq',
         q: `"Name some silicone hydrogel lenses, and complications specific to silicone hydrogels."`,
         options: [
-          `MyDay, Dailies Total1, Acuvue Oasys (1-Day and 2-week), Biofinity, Air Optix Night & Day. SiHy-linked problems are mostly mechanical, from the stiffer material: SEAL, mechanical CLPC (local, at the lens edge), mucin balls, edge fluting or standoff, plus lipid deposits and solution-induced staining with some MPS.`,
+          `MyDay, Dailies Total1, Acuvue Oasys, Biofinity, Air Optix Night & Day. SiHy problems are mostly mechanical, from stiffness: SEAL, local CLPC, mucin balls, edge fluting, lipid deposits.`,
           `Proclear, Acuvue Moist and Biotrue ONEday are SiHys. SiHy complications are mainly hypoxic: neovascularisation, microcysts and stromal oedema.`,
-          `All lenses since 2010 are SiHy, so there are no SiHy-specific complications.`,
+          `All soft lenses made since 2010 are SiHy, so there are no SiHy-specific complications; the hydrogel ones simply disappeared.`,
           `MyDay and Biofinity. SiHy lenses cause more MK than hydrogels in daily wear because silicone attracts bacteria.`,
         ],
         answer: 0,
@@ -649,10 +649,10 @@ window.CASES.push(
         phase: 'Materials', topic: 'materials', type: 'mcq',
         q: `"What are the pros and cons of a high modulus? Which soft lens has the highest?" (One student said high modulus was more comfortable, and "she just went quiet".)`,
         options: [
-          `Higher modulus = stiffer. Pros: easier handling, holds its shape, resists flexure so it masks a little corneal irregularity, durable. Cons: less comfortable, more lid interaction, so SEAL, CLPC, mucin balls, fluting. Air Optix Night & Day is highest at about 1.4 MPa; Biofinity is 0.75 and MyDay about 0.4.`,
-          `Higher modulus means softer and more comfortable. MyDay has the highest modulus at about 0.4 MPa.`,
-          `Modulus only affects oxygen. Biofinity has the highest at 1.5 MPa.`,
-          `High modulus lenses are always better because they're more durable and give sharper vision, with no downsides.`,
+          `Higher modulus = stiffer. Pros: easier handling, holds shape, masks a little irregularity. Cons: less comfort, SEAL, CLPC, mucin balls. Highest: Air Optix N&D ~1.4 MPa; MyDay ~0.4.`,
+          `Higher modulus means a softer, more comfortable lens that drapes better, with no real cons. MyDay has the highest modulus at about 0.4 MPa.`,
+          `Modulus only affects oxygen: the higher it is, the more oxygen gets through, with no cons. Biofinity has the highest at 1.5 MPa.`,
+          `High modulus lenses are always better because they're more durable and give sharper vision, with no downsides. Proclear is the highest.`,
         ],
         answer: 0,
         why: {
@@ -669,10 +669,10 @@ window.CASES.push(
         phase: 'Complications', topic: 'complications', type: 'mcq',
         q: `"What is SEAL, what causes it, and how do you manage it? And what causes CLPC?"`,
         options: [
-          `SEAL: a superior arcuate epithelial split 2–3 mm inside the limbus, under the upper lid; the stiff lens doesn't flex to the superior cornea and the lid presses it in, causing shear. Mx: stop wear until healed, lubricants, prophylactic antibiotic, refit lower modulus or a different design. CLPC: mechanical (lens edge rubbing the tarsus) and immunological (denatured protein deposits on the lens). Mx: stop wear, mast cell stabiliser, dailies, lower modulus, better cleaning.`,
-          `SEAL: an infection of the superior cornea from contaminated solution; treat with steroids. CLPC: a viral conjunctivitis caught from the lens case.`,
-          `SEAL is the RGP version of 3 and 9 staining at 12 o'clock; it's caused by poor blinking. CLPC is caused only by hypoxia.`,
-          `SEAL: an inferior arc of staining from a dry lens. CLPC: an allergy to silicone itself, so only hydrogel wearers can get papillae.`,
+          `SEAL: superior arcuate split under the lid, from a stiff lens pressed in by the lid; stop wear, lubricate, refit lower modulus. CLPC: lens-edge rubbing plus a reaction to deposits.`,
+          `SEAL: an infection of the superior cornea from contaminated solution, so treat with steroids. CLPC: a viral conjunctivitis caught from the lens case.`,
+          `SEAL is the RGP version of 3 and 9 staining at 12 o'clock, caused by poor blinking. CLPC is caused only by hypoxia under the lid.`,
+          `SEAL: an inferior arc of staining from a dry lens edge. CLPC: an allergy to silicone itself, so only SiHy wearers get papillae.`,
         ],
         answer: 0,
         why: {
@@ -699,8 +699,8 @@ window.CASES.push(
         phase: 'Fit', topic: 'fitting', type: 'mcq',
         q: `"What are you looking for in the fit, and why do you want limbal coverage, movement and centration?"`,
         options: [
-          `Coverage about 1 mm past the limbus in all gazes (protects limbal stem cells from edge trauma, avoids desiccation and hypoxic stress at the limbus); movement 0.2–0.5 mm on blink (tear exchange flushes debris and brings oxygen; none = tight); centration (you look through the optic zone, essential for a toric); plus tightness (push-up 40–60%), rotation and stability, wettability, VA and comfort.`,
-          `Only comfort and VA matter; if both are good the fit is fine, because a tight lens is always uncomfortable.`,
+          `Coverage ~1 mm past the limbus (protects stem cells, avoids drying); movement 0.2–0.5 mm (tear exchange; none = tight); centration (optic zone over the pupil, vital for a toric); push-up.`,
+          `Only comfort and VA matter; if both are good, the fit is fine, because a tight lens is always uncomfortable within minutes.`,
           `No movement at all, because movement blurs a toric, and the lens should stop 1 mm short of the limbus so it doesn't touch the stem cells.`,
           `Movement of at least 2 mm so tears flush the lens, and centration doesn't matter for a toric because the stabilisation design corrects for it.`,
         ],
@@ -718,10 +718,10 @@ window.CASES.push(
         phase: 'Toric stability', topic: 'fitting', type: 'mcq',
         q: `RE: the Biofinity toric marking settles at 5 o'clock. "What do you order? Where will the marking be on the new lens?" (Each clock hour is 30°.)`,
         options: [
-          `5 o'clock is 30° to my right of 6: right subtract, x10 − 30 = x160. Order +6.50/-2.25 x160. Expect the marking at about 5 o'clock again; and with a rotation this big, check it's stable after blinks and consider whether the fit or design is right.`,
-          `5 o'clock is 30° to my left: add, x40. The new lens will sit straight at 6 o'clock.`,
-          `5 o'clock is 1 hour = 15°: subtract, x175 (rounded to x180).`,
-          `Rotation over 20° can't be compensated, so refit the patient in RGPs.`,
+          `5 o'clock is 30° to my right of 6: right subtract, x10 − 30 = x160. Order +6.50/-2.25 x160. The new marking will sit at 5 o'clock again; check it's stable.`,
+          `5 o'clock is 30° to my left of 6: left add, so x10 + 30 = x40. On the new lens the marking will sit straight at 6 o'clock.`,
+          `5 o'clock is one hour, which is 15°, from 6: subtract, x10 − 15 = x175, rounded to x180 for the order.`,
+          `Rotation of over 20° can't be compensated with LARS, because the lens won't settle the same way twice, so refit the patient in RGPs.`,
         ],
         answer: 0,
         why: {
@@ -737,10 +737,10 @@ window.CASES.push(
         phase: 'Lifestyle', topic: 'lifestyle', type: 'mcq',
         q: `He swims competitively with his eyes open. "Would you give him dailies? Which lens and what Rx?" MyDay toric: up to +8.00 (0.50 steps above +6.00), -0.75 to -2.25 DC, 10° axes.`,
         options: [
-          `Yes: MyDay toric, warning that the LE will be a compromise. RE +6.50/-2.25 x10 as is. LE: give the highest cyl (-2.25) and keep the SE: +5.32/-4.31 has SE +3.17, so +3.17 + 1.13 = +4.29 → +4.25/-2.25 x10. About -2.00 DC is left uncorrected, so LE vision will be reduced; fine for swimming, and he wears the Biofinity lenses otherwise. Goggles over the lenses.`,
+          `Yes, MyDay toric. RE +6.50/-2.25 x10. LE: cap the cyl at -2.25 and keep the SE: +4.25/-2.25 x10, leaving ~2.00 DC uncorrected; fine for swimming. Goggles over them.`,
           `Yes: MyDay toric RE +6.50/-2.25 x10, LE +5.25/-2.25 x10 (just drop the extra cyl and keep the sphere).`,
-          `No dailies exist in plus powers, so he has to swim in his monthlies and soak them in Opti-Free afterwards.`,
-          `MyDay sphere at the spherical equivalent: R +5.25, L +3.25. A sphere is fine because cyl doesn't matter under water.`,
+          `No: no daily toric exists in plus powers this high, so he has to swim in his Biofinity monthlies and soak them in Opti-Free afterwards.`,
+          `MyDay sphere at the spherical equivalent: R +5.25, L +3.25. A sphere is fine for swimming, because cyl doesn't matter under water.`,
         ],
         answer: 0,
         why: {
