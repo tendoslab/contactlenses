@@ -2078,7 +2078,7 @@
     return q.rev[0] || q.fresh[0] || q.ahead[0] || null;
   }
 
-  const fc = { mode: 'home', cur: null, shown: false, cram: [], cramDone: 0, q: '', adding: false };
+  const fc = { mode: 'home', cur: null, shown: false, cram: [], cramDone: 0, q: '', adding: false, hist: [] };
   const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
   function examLine() {
     const d = daysLeft();
@@ -2167,13 +2167,24 @@
         <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first.</li>
         <li>There's no daily cap on new cards unless you tick <b>Limit new cards a day</b>. Study as many as you like; new cards are mixed in between reviews.</li>
         <li><b>Lower priority</b>: mark a card you don't need to drill as hard (on the card while studying, key <kbd>L</kbd>, or in Browse). Its review gaps are ${LOW_MULT}× longer (still capped by the exam date), new ones come after everything else, and cramming leaves them to the end.</li>
-        <li>Keys: <kbd>Space</kbd> to flip, then <kbd>1</kbd> Again, <kbd>2</kbd> Hard, <kbd>3</kbd> Good (or <kbd>Space</kbd>), <kbd>4</kbd> Easy.</li>
+        <li>Keys: <kbd>Space</kbd> to flip, then <kbd>1</kbd> Again, <kbd>2</kbd> Hard, <kbd>3</kbd> Good (or <kbd>Space</kbd>), <kbd>4</kbd> Easy. <kbd>Z</kbd> or <kbd>Backspace</kbd> goes back a card and undoes its grade.</li>
         <li>Progress is saved in this browser only. <button class="linkbtn" data-act="fc-reset">Reset all card progress</button></li>
       </ul></details>
     </div>`;
   }
   const deckPill = (d) => `<span class="pill${CARD_DECKS[d]?.weak ? ' bad' : ''}">${esc(CARD_DECKS[d]?.name || d)}</span>`;
   const noteFor = (d) => NOTE_LIST.find((n) => n.deck === d);
+  // Back: undoes the last grade (study) or answer (cram) and puts that card up again, answer showing, to re-read
+  // or re-grade. The scheduling, the daily counts and the cram queue go back to exactly how they were.
+  const backBtn = () => `<button class="btn" data-act="fc-back"${fc.hist.length ? '' : ' disabled'} title="Previous card (undo the last grade). Key: Z or Backspace">← Back</button>`;
+  function fcBack() {
+    const h = fc.hist.pop(); if (!h) return;
+    if (h.cram) { fc.cram = h.cram; fc.cramDone = h.done; fc.shown = true; renderCram(); return; }
+    if (h.st) srs.c[h.id] = h.st; else delete srs.c[h.id];
+    srs.day = h.day; srsSave(); navBadge();
+    fc.cur = allCards().find((c) => c.id === h.id) || null; fc.shown = true;
+    renderStudy();
+  }
   function renderStudy() {
     if (!fc.cur || !allCards().some((c) => c.id === fc.cur.id)) { fc.cur = nextCard(); fc.shown = false; }
     const c = fc.cur;
@@ -2185,7 +2196,7 @@
     view.innerHTML = `<div class="fade fc-study">
       <div class="row" style="justify-content:space-between;margin-bottom:.8rem">
         <div class="fc-counts small"><span class="fc-n new${kind === 'new' ? ' on' : ''}">${q.fresh.length}</span><span class="fc-n learn${kind === 'learn' ? ' on' : ''}">${q.learn.length + q.ahead.length}</span><span class="fc-n rev${kind === 'rev' ? ' on' : ''}">${q.rev.length}</span></div>
-        <button class="btn" data-act="fc-home">End session</button></div>
+        <div class="row" style="gap:.5rem">${backBtn()}<button class="btn" data-act="fc-home">End session</button></div></div>
       <article class="card fcard">
         <div class="row" style="gap:.4rem">${deckPill(c.deck)}${st && st.lapses ? `<span class="pill warn">missed ${st.lapses}×</span>` : ''}
           <button class="linkbtn fc-low-btn" data-act="fc-low" data-v="${c.id}" aria-pressed="${isLow(c.id)}" title="Lower-priority cards come back less often. Key: L">${isLow(c.id) ? '↓ Lower priority (undo)' : 'Mark lower priority'}</button></div>
@@ -2202,6 +2213,7 @@
     const c = fc.cur; if (!c || !fc.shown) return;
     rollDay();
     const prev = srs.c[c.id];
+    fc.hist.push({ id: c.id, st: prev ? Object.assign({}, prev) : null, day: Object.assign({}, srs.day) });
     if (!prev) srs.day.n++; else if (prev.s === 'review') srs.day.r++;
     srs.c[c.id] = nextState(prev, g, Date.now(), isLow(c.id));
     srsSave();
@@ -2218,18 +2230,18 @@
       pool = weak.length ? weak : pool;
     }
     const sh = shuffled(pool);
-    fc.cram = sh.filter((c) => !isLow(c.id)).concat(sh.filter((c) => isLow(c.id))).map((c) => c.id); fc.cramDone = 0; fc.cramTotal = fc.cram.length; fc.shown = false; fc.mode = 'cram';
+    fc.cram = sh.filter((c) => !isLow(c.id)).concat(sh.filter((c) => isLow(c.id))).map((c) => c.id); fc.cramDone = 0; fc.cramTotal = fc.cram.length; fc.shown = false; fc.mode = 'cram'; fc.hist = [];
     location.hash === '#cards' ? renderCards() : (location.hash = '#cards');
   }
   function renderCram() {
     const c = allCards().find((x) => x.id === fc.cram[0]);
     if (!c) {
       view.innerHTML = `<div class="fade intro card stack"><h1>Cram done</h1><p>You went through ${fc.cramTotal} card${fc.cramTotal === 1 ? '' : 's'}, repeating the ones you missed until you had them. Your review schedule wasn't changed.</p>
-        <div class="row"><button class="btn primary" data-act="fc-home">Back to flashcards</button></div></div>`;
+        <div class="row">${backBtn()}<button class="btn primary" data-act="fc-home">Back to flashcards</button></div></div>`;
       return;
     }
     view.innerHTML = `<div class="fade fc-study">
-      <div class="row" style="justify-content:space-between;margin-bottom:.8rem"><span class="pill accent">Cram · ${fc.cramDone} done · ${fc.cram.length} left</span><button class="btn" data-act="fc-home">Stop cramming</button></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:.8rem"><span class="pill accent">Cram · ${fc.cramDone} done · ${fc.cram.length} left</span><div class="row" style="gap:.5rem">${backBtn()}<button class="btn" data-act="fc-home">Stop cramming</button></div></div>
       <article class="card fcard"><div class="row" style="gap:.4rem">${deckPill(c.deck)}</div><div class="fc-front">${c.f}</div>
         ${fc.shown ? `<hr><div class="fc-back">${c.b}</div>` : ''}</article>
       ${fc.shown ? `<div class="fc-grade two"><button class="btn fc-g bad" data-act="fc-cram-grade" data-v="0">Missed it<small>again soon</small><kbd>1</kbd></button><button class="btn fc-g good" data-act="fc-cram-grade" data-v="1">Got it<small>next card</small><kbd>3</kbd></button></div>`
@@ -2237,6 +2249,7 @@
     </div>`;
   }
   function cramGrade(ok) {
+    fc.hist.push({ cram: fc.cram.slice(), done: fc.cramDone });
     const id = fc.cram.shift();
     if (ok) fc.cramDone++; else fc.cram.splice(Math.min(3, fc.cram.length), 0, id);
     fc.shown = false; renderCram();
@@ -2261,7 +2274,7 @@
   }
   function fcGoStudy(decks) {
     if (decks) { srs.decks = decks; srsSave(); }
-    fc.mode = 'study'; fc.cur = null; fc.shown = false;
+    fc.mode = 'study'; fc.cur = null; fc.shown = false; fc.hist = [];
     if (!nextCard()) { fc.mode = 'home'; }
     location.hash === '#cards' ? renderCards() : (location.hash = '#cards');
   }
@@ -2270,6 +2283,7 @@
     if (ev.target.closest && ev.target.closest('input, textarea, select')) return;
     const study = fc.mode === 'study';
     if (study && fc.cur && (ev.key === 'l' || ev.key === 'L')) { ev.preventDefault(); toggleLow(fc.cur.id); return; }
+    if (ev.key === 'z' || ev.key === 'Z' || ev.key === 'Backspace') { ev.preventDefault(); fcBack(); return; }
     if (!fc.shown) { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); fc.shown = true; study ? renderStudy() : renderCram(); } return; }
     if (study && /^[1-4]$/.test(ev.key)) { ev.preventDefault(); fcGrade(Number(ev.key)); }
     else if (study && (ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); fcGrade(3); }
@@ -2291,7 +2305,8 @@
         if (open) { const d = [...document.querySelectorAll('#view details.qitem')].find((x) => x.querySelector(`[data-act="fc-low"][data-v="${v}"]`)); if (d) d.open = true; }
         return true;
       }
-      case 'fc-home': fc.mode = 'home'; fc.cur = null; renderCards(); return true;
+      case 'fc-home': fc.mode = 'home'; fc.cur = null; fc.hist = []; renderCards(); return true;
+      case 'fc-back': fcBack(); return true;
       case 'fc-cram': startCram(v); return true;
       case 'fc-cram-grade': cramGrade(v === '1'); return true;
       case 'fc-browse': fc.mode = 'browse'; renderCards(); return true;
