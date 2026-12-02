@@ -1988,6 +1988,11 @@
   // introduced after everything else, and cramming leaves them to the end.
   if (!isMap(srs.low)) srs.low = {};
   const LOW_MULT = 1.6;
+  // Shuffle: new cards and due reviews come in a random order (mixing topics) instead of deck order / due date.
+  // The order is fixed by a seed so the queue doesn't jump around between renders; a new seed each study session.
+  const reseed = () => { srs.seed = Math.random().toString(36).slice(2); };
+  if (srs.shuffle && !srs.seed) reseed();
+  const rnd = (id) => hashId(srs.seed + id);
   const isLow = (id) => !!srs.low[id];
   const srsSave = () => { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) { /* ignore */ } };
   const hashId = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
@@ -2063,10 +2068,12 @@
       else if (st.due <= now) rev.push(c);
     });
     const by = (a, b) => srs.c[a.id].due - srs.c[b.id].due;
-    learn.sort(by); ahead.sort(by); rev.sort(by);
+    const mix = (a, b) => (rnd(a.id) < rnd(b.id) ? -1 : 1);
+    learn.sort(by); ahead.sort(by); rev.sort(srs.shuffle ? mix : by);
     const weak = new Set(weakDecks());
-    const rank = (c) => (isLow(c.id) ? 2 : 0) + (weak.has(c.deck) ? 0 : 1);
-    fresh.sort((a, b) => rank(a) - rank(b));
+    // Shuffled, weak-spot decks no longer go first (that would keep you in the same few topics); low priority still last.
+    const rank = (c) => (isLow(c.id) ? 2 : 0) + (srs.shuffle || weak.has(c.deck) ? 0 : 1);
+    fresh.sort((a, b) => rank(a) - rank(b) || (srs.shuffle ? mix(a, b) : 0));
     const newLeft = limited() ? Math.max(0, srs.newPerDay - srs.day.n) : fresh.length;
     return { learn, ahead, rev, fresh: fresh.slice(0, newLeft), freshAll: fresh.length, cards };
   }
@@ -2136,6 +2143,7 @@
         <div class="row" style="gap:.5rem"><label class="row" style="gap:.4rem"><input type="checkbox" id="srs-limit" ${limited() ? 'checked' : ''}> Limit new cards a day</label>
           ${limited() ? `<input type="number" id="srs-new" min="0" max="500" value="${srs.newPerDay}" style="width:5.5rem" aria-label="New cards a day">` : ''}
           <span class="muted">(${srs.day.n} learned today${limited() ? '' : ', no limit'})</span></div>
+        <label class="row" style="gap:.4rem"><input type="checkbox" id="srs-shuffle" ${srs.shuffle ? 'checked' : ''}> Shuffle cards (mix topics from all selected decks)</label>
         <div><p class="label" style="margin-bottom:.3rem">Reviews coming up</p>
           <div class="fc-fore">${fore.map((f, i) => `<div title="${f.n} on ${fmtDate(f.a)}"><span style="height:${Math.round((f.n / fmax) * 100)}%"></span><small>${i === 0 ? 'Today' : new Date(f.a).toLocaleDateString(undefined, { weekday: 'narrow' })}</small><b>${f.n}</b></div>`).join('')}</div></div>
       </section>
@@ -2165,7 +2173,8 @@
         <li>New cards repeat after <b>1 minute</b> and <b>10 minutes</b>, then graduate to <b>1 day</b> (Easy jumps to 4 days).</li>
         <li>After that each <b>Good</b> multiplies the gap by the card's ease (starts at 2.5×). <b>Hard</b> grows it only 1.2× and lowers the ease; <b>Easy</b> grows it more and raises the ease.</li>
         <li><b>Again</b> on a review is a lapse: the card comes back in 10 minutes, its ease drops, and its interval shrinks.</li>
-        <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first.</li>
+        <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first, unless <b>Shuffle</b> is on.</li>
+        <li><b>Shuffle</b> deals new cards and due reviews in a random order across every selected deck, so you mix topics instead of working through one deck at a time. Learning cards still come back on their 1- and 10-minute timers.</li>
         <li>There's no daily cap on new cards unless you tick <b>Limit new cards a day</b>. Study as many as you like; new cards are mixed in between reviews.</li>
         <li><b>Lower priority</b>: mark a card you don't need to drill as hard (on the card while studying, key <kbd>L</kbd>, or in Browse). Its review gaps are ${LOW_MULT}× longer (still capped by the exam date), new ones come after everything else, and cramming leaves them to the end.</li>
         <li>Keys: <kbd>Space</kbd> to flip, then <kbd>1</kbd> Again, <kbd>2</kbd> Hard, <kbd>3</kbd> Good (or <kbd>Space</kbd>), <kbd>4</kbd> Easy. <kbd>Z</kbd> or <kbd>Backspace</kbd> goes back a card and undoes its grade.</li>
@@ -2276,6 +2285,7 @@
   function fcGoStudy(decks) {
     if (decks) { srs.decks = decks; srsSave(); }
     fc.mode = 'study'; fc.cur = null; fc.shown = false; fc.hist = [];
+    if (srs.shuffle) { reseed(); srsSave(); }
     if (!nextCard()) { fc.mode = 'home'; }
     location.hash === '#cards' ? renderCards() : (location.hash = '#cards');
   }
@@ -2343,6 +2353,7 @@
   document.addEventListener('change', (ev) => {
     const id = ev.target.id;
     if (id === 'srs-exam') { srs.exam = ev.target.value; srsSave(); renderCards(); }
+    else if (id === 'srs-shuffle') { srs.shuffle = ev.target.checked; if (srs.shuffle) reseed(); srsSave(); renderCards(); }
     else if (id === 'srs-limit') { srs.newPerDay = ev.target.checked ? Math.max(1, Math.min(500, suggestPace())) : null; srsSave(); renderCards(); navBadge(); }
     else if (id === 'srs-new') { srs.newPerDay = Math.max(0, Math.min(500, Math.round(Number(ev.target.value) || 0))); srsSave(); renderCards(); navBadge(); }
   });
