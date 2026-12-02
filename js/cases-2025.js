@@ -515,7 +515,7 @@ window.CASES.push(
       {
         phase: 'Pick design', topic: 'rgp', type: 'mcq',
         q: 'Corneal astigmatism equals refractive astigmatism (≈3.50 D). Which RGP design?',
-        options: ['Spherical RGP', 'Front-surface toric', 'Back-surface toric', 'Spherical power effect (SPE) bitoric'],
+        options: ['Spherical RGP fitted on flat K', 'Front-surface toric with prism ballast', 'Back-surface toric (BST), no front cyl', 'Spherical power effect (SPE) bitoric'],
         answer: 3,
         why: {
           0: 'A spherical RGP rocks and decentres on more than about 2–3 D of corneal cyl.',
@@ -647,10 +647,10 @@ window.CASES.push(
         options: [
           'They need sharp vision for work and the soft toric gives fluctuating acuity',
           'High corneal astigmatism on topography',
-          'They play contact sport or swim',
-          'They want to wear lenses occasionally',
+          'They play contact sport or swim most days and want lenses for it',
+          'They only want to wear lenses occasionally, for weekends and events',
           'Previous soft-lens complications (CLPC, neovascularisation)',
-          'They work somewhere dusty',
+          'They work somewhere dusty and want lenses for the whole shift',
         ],
         answers: [0, 1, 4],
         why: {

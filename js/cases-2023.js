@@ -757,10 +757,10 @@ window.CASES.push(
         phase: 'Lifestyle', topic: 'ew', type: 'mcq',
         q: `"He's hiking for two weeks with no clean water. What lens would you recommend, and what would you tell him?"`,
         options: [
-          `Ask more first: duration, water access, health, past EW. Options: specs; dailies with alcohol hand sanitiser and dry hands; or extended wear in a high-Dk SiHy approved for it so he doesn't handle lenses, trialled at home first. Tell him: spare specs and spare lenses, lubricants, no water on lenses, lenses out and specs on if the eye is red, painful, light-sensitive or blurred, and come back after the trip.`,
-          `Monthlies with a travel bottle of MPS, rinsing them in stream water when needed.`,
-          `EW lenses for the full two weeks without question: they're approved, so there's no added risk on a hike.`,
-          `No lenses at all: contact lenses can't be worn outdoors.`,
+          `Ask more first (water access, health, past EW). Options: specs; dailies with hand sanitiser; or a trialled EW-approved SiHy so he doesn't handle lenses. Spare specs, red-flag rules.`,
+          `Monthlies with a travel bottle of MPS, rinsing them in clear stream water when needed and soaking them each night as usual.`,
+          `EW lenses for the full two weeks without question: they're approved for 30 nights, so there's no added risk on a hike.`,
+          `No lenses at all: contact lenses can't be worn outdoors for long, as dust and UV damage them, so specs only for the trip.`,
         ],
         answer: 0,
         why: {
@@ -776,10 +776,10 @@ window.CASES.push(
         phase: 'RGP option', topic: 'rgp', type: 'mcq',
         q: `"Would you give him RGPs? Which design, which material, and what properties matter besides Dk?"`,
         options: [
-          `It's an option for vision, but not for a swimmer and trainer: they can dislodge in sport and water. If he wanted them: check topography first; likely a bitoric if the LE has high corneal cyl. Material: fluorosilicone acrylate such as Boston XO (Dk 100) or XO2 (141). Besides Dk: wettability (contact angle), hardness and scratch resistance, flexure resistance and stability, refractive index, specific gravity, UV blocking.`,
-          `Yes, always: RGPs are the best lens for swimming because they don't absorb water. Any spherical RGP will correct his cyl.`,
-          `No: RGPs can't be made in plus powers.`,
-          `Yes, in PMMA, because it's the most durable material for sport.`,
+          `An option for vision, but not for a swimmer: RGPs dislodge in sport and water. If he wanted them, likely a bitoric in Boston XO or XO2. Besides Dk: wettability, flexure, hardness, UV.`,
+          `Yes, always: RGPs are the best lens for swimming because they don't absorb water. Any spherical RGP in Boston XO will correct his cyl.`,
+          `No: RGPs can't be made in plus powers this high, as the centre would be too thick; material choice doesn't matter for him.`,
+          `Yes, in PMMA, because it's the most durable material for sport; besides Dk, only the lens colour matters.`,
         ],
         answer: 0,
         why: {
@@ -817,10 +817,10 @@ window.CASES.push(
         phase: 'Toric stability', topic: 'fitting', type: 'mcq',
         q: `Both lenses settle at 7 o'clock. "What do you order, and where do you expect the marking on the new lenses?"`,
         options: [
-          `7 o'clock is 30° to my left: left add 30. RE x25 + 30 = x55 (XR) or x50 in Biofinity toric; LE x12 + 30 = x42 → XR x40 or x45. The new lenses will still sit at 7 o'clock, which is now correct.`,
-          `7 o'clock is 30° to my right: subtract 30. RE x175, LE x160. The new lenses will sit at 6 o'clock.`,
-          `7 o'clock is 30° to my left: add 30, and the new lenses will sit at 6 o'clock because the rotation is now cancelled.`,
-          `7 o'clock means 7° of rotation: add 7. RE x30, LE x20.`,
+          `7 o'clock is 30° to my left: left add 30. RE x25 + 30 = x55 (XR) or x50; LE x12 + 30 = x42 → x40 or x45. The new lenses still sit at 7 o'clock, now correctly.`,
+          `7 o'clock is 30° to my right: right subtract 30, so RE x175 and LE x160. The new lenses will then sit with their markings at 6 o'clock.`,
+          `7 o'clock is 30° to my left: add 30, and the new lenses will sit with their markings at 6 o'clock because the rotation is now cancelled.`,
+          `7 o'clock means 7° of rotation, to my left: left add 7, so RE x30 and LE x20, and the markings stay at 7 o'clock.`,
         ],
         answer: 0,
         why: {
@@ -837,10 +837,10 @@ window.CASES.push(
         phase: 'Lifestyle', topic: 'lifestyle', type: 'mcq',
         q: `"He wants to swim in them. Monthly for vision, or daily for health: pick one. Which DD and what Rx?"`,
         options: [
-          `Daily, for health. MyDay toric with cyl capped at -2.25 and SE kept: RE -4.25/-2.25 (fits as is); LE SE -5.10 + 1.13 = -3.97 → -4.00/-2.25. Axes allowing for the 7 o'clock rotation, then re-checked on the eye. Warn the LE will be blurrier (about -2.00 DC uncorrected); fine for coaching in the pool.`,
-          `Monthly, because vision matters more than infection risk, and Opti-Free PureMoist after each swim makes it safe.`,
-          `Daily: MyDay toric R -4.25/-2.25, L -3.00/-2.25 (keep the sphere and drop the extra cyl).`,
-          `Daily sphere at the SE: R -5.25, L -5.00, because toric dailies don't come in minus powers.`,
+          `Daily, for health. MyDay toric, cyl capped at -2.25, SE kept: RE -4.25/-2.25; LE -4.00/-2.25, axes allowing for the rotation. The LE will be blurrier; fine for coaching.`,
+          `Monthly, because vision matters more than infection risk for a coach, and soaking in Opti-Free PureMoist after each swim makes it safe.`,
+          `Daily: MyDay toric R -4.25/-2.25 and L -3.00/-2.25, keeping the spectacle sphere and simply dropping the extra cyl in the LE.`,
+          `Daily sphere at the SE: R -5.25, L -5.00, because toric dailies don't come in minus powers this high.`,
         ],
         answer: 0,
         why: {
@@ -857,10 +857,10 @@ window.CASES.push(
         phase: 'Complications', topic: 'complications', type: 'mcq',
         q: `"With this Rx in monthlies, what problems do you expect? Why are you worried about hypoxia in this patient?"`,
         options: [
-          `A -4.25 DC toric is thick, especially in the ballast area and along the steep meridian's edges, so oxygen is lower than the headline Dk/t: microcysts, oedema, limbal redness. Also deposits and inflammatory reactions with reused lenses (CLPC, CLPU, infiltrates), solution sensitivity, unstable vision if the toric rotates, and Acanthamoeba with water.`,
-          `No problems: SiHy lenses can't cause hypoxia and monthlies don't deposit if cleaned.`,
-          `Only lens loss, because high cyl lenses fall out more often.`,
-          `CLARE is the main risk in daily wear, because thick lenses trap bacteria every night.`,
+          `A -4.25 DC toric is thick, especially at the ballast, so oxygen is below the headline Dk/t: microcysts, oedema, limbal redness. Also deposits, CLPC, CLPU and rotation blur.`,
+          `No problems: SiHy lenses can't cause hypoxia at any thickness, and monthlies don't build up deposits if they are cleaned properly.`,
+          `Only lens loss, because high-cyl lenses are heavier and fall out more often; hypoxia isn't a worry with a SiHy.`,
+          `CLARE is the main risk in daily wear, because thick lenses trap bacteria under them every night they are stored.`,
         ],
         answer: 0,
         why: {
@@ -876,10 +876,10 @@ window.CASES.push(
         phase: 'Care', topic: 'care', type: 'mcq',
         q: `"Does hydrogen peroxide give complete Acanthamoeba coverage? Does it kill cysts?"`,
         options: [
-          `Not completely. 3% peroxide kills trophozoites, but cysts need prolonged exposure at full strength (two-step systems, several hours). One-step platinum-disc systems like AOSEPT Plus neutralise within minutes, so cyst kill is unreliable. Peroxide still beats most MPS, but nothing makes a swum-in lens safe.`,
-          `Yes: any peroxide system kills 100% of trophozoites and cysts within 10 minutes.`,
-          `No: peroxide has no effect on Acanthamoeba at all; only MPS with Polyquad work.`,
-          `Yes, but only if you rinse the lens in tap water afterwards to wash the dead cysts away.`,
+          `Not completely. 3% peroxide kills trophozoites, but cysts need hours at full strength, and one-step systems neutralise too fast. No swum-in lens is safe.`,
+          `Yes: any peroxide system, one-step or two-step, kills 100% of trophozoites and cysts within the first 10 minutes.`,
+          `No: peroxide has no effect on Acanthamoeba at all; only MPS solutions containing Polyquad work against it.`,
+          `Yes, but only if you rinse the lens in tap water afterwards to wash the dead cysts and peroxide off the surface.`,
         ],
         answer: 0,
         why: {
@@ -895,10 +895,10 @@ window.CASES.push(
         phase: 'RGP option', topic: 'rgp', type: 'mcq',
         q: `"Is he suitable for RGPs? Which type? How do you clean them, and can you use soft lens solutions on RGPs?"`,
         options: [
-          `Possibly, for the best vision: likely a bitoric (rare for refractive cyl to be 1.2–1.4 × corneal, which a BST needs); topography decides. Not for in-water coaching. Care: RGP MPS (Menicare Plus, Boston Simplus) or two-bottle Boston Advance, or AOSEPT Plus (approved for both). Don't swap soft MPS and RGP solutions unless the label covers both: RGP preservatives concentrate in soft lenses (toxicity) and soft MPS lack RGP cleaning and conditioning.`,
-          `Yes: a spherical RGP. Clean it with any soft lens MPS because rigid lenses can't absorb anything.`,
-          `No, RGPs are only for keratoconus. Soft solutions are fine on RGPs and vice versa.`,
-          `Yes, a BST, because any cyl over 2 D needs a BST. Clean with tap water because RGPs don't hold microbes.`,
+          `Possibly, for vision, likely a bitoric; topography decides. Not for in-water coaching. RGP care: Menicare Plus, Boston, or AOSEPT Plus. Don't swap soft and RGP solutions.`,
+          `Yes: a spherical RGP. Clean it with any soft lens MPS, because rigid lenses can't absorb anything, so the solution type doesn't matter.`,
+          `No, RGPs are only for keratoconus. If he did wear them, soft solutions are fine on RGPs and RGP solutions on soft lenses.`,
+          `Yes, a BST, because any cyl over 2 D needs a BST. Clean with tap water, because RGPs don't hold microbes.`,
         ],
         answer: 0,
         why: {
@@ -935,10 +935,10 @@ window.CASES.push(
         phase: 'Toric stability', topic: 'fitting', type: 'mcq',
         q: `Both markings settle at 5 o'clock. "What do you order?"`,
         options: [
-          `5 o'clock is 30° to my right: subtract 30. RE x25 → x175 (25 − 30 = −5 = 175); LE x120 → x90. Markings stay at 5 o'clock on the new lenses.`,
-          `5 o'clock is to my left: add 30. RE x55, LE x150.`,
-          `Subtract 30: RE x−5, which can't be ordered, so the RE needs an RGP.`,
-          `Subtract 15 (half an hour each side): RE x10, LE x105.`,
+          `5 o'clock is 30° to my right: subtract 30. RE x25 → x175 (−5 wraps to 175); LE x120 → x90. The markings stay at 5 o'clock on the new lenses.`,
+          `5 o'clock is 30° to my left: left add 30, so RE x55 and LE x150. The markings will stay at 5 o'clock.`,
+          `Subtract 30: RE x−5, which can't be ordered, so the RE needs an RGP; LE x120 − 30 = x90.`,
+          `Subtract 15, half a clock hour on each side: RE x10, LE x105. The markings will sit at 6 o'clock.`,
         ],
         answer: 0,
         why: {
@@ -955,10 +955,10 @@ window.CASES.push(
         phase: 'RGP option', topic: 'rgp', type: 'mcq',
         q: `"When would you recommend RGP as a first option? And if this patient's Ks show about the same corneal cyl as the refractive cyl, which RGP?"`,
         options: [
-          `RGP first: high or irregular corneal cyl, keratoconus or scars, low sphere with high cyl, soft lens complications (GPC, hypoxia, neovascularisation), or when soft doesn't give good enough vision; work out the residual cyl first. Corneal ≈ refractive (residual ≈ 0) and corneal cyl over 2 D → SPE bitoric: toric back fits the cornea, front cyl cancels the induced cyl, so it behaves like a sphere.`,
-          `Never as a first option. If corneal ≈ refractive, a BST, because the induced cyl will correct the residual.`,
-          `Only when the patient is over 40. If corneal ≈ refractive, a front-surface toric.`,
-          `Whenever cyl is over -0.75 DC. If corneal ≈ refractive, a CPE bitoric because it corrects residual cyl.`,
+          `First: high or irregular corneal cyl, KC, soft lens complications, or poor soft vision. Corneal ≈ refractive with over 2 D → SPE bitoric: toric back fits, front cancels induced cyl.`,
+          `Never as a first option; only after soft torics fail. If corneal ≈ refractive, a BST, because its induced cyl will correct the residual.`,
+          `Only when the patient is over 40 and less active. If corneal ≈ refractive, a front-surface toric with prism ballast.`,
+          `Whenever the cyl is over -0.75 DC. If corneal ≈ refractive, a CPE bitoric, because it corrects the residual cyl.`,
         ],
         answer: 0,
         why: {
@@ -975,10 +975,10 @@ window.CASES.push(
         phase: 'Materials', topic: 'materials', type: 'mcq',
         q: `"What RGP material, and what are some hyper-Dk examples? What else do you look for?"`,
         options: [
-          `Fluorosilicone acrylate. Hyper-Dk: Boston XO2 (141), Menicon Z (163), Optimum Extreme (Dk 125); super-Dk Boston XO (100). Also: wettability (wetting angle), hardness and durability, flexure resistance, refractive index, specific gravity, UV blocking.`,
-          `Silicone hydrogel; hyper-Dk examples are Biofinity and Air Optix.`,
-          `PMMA; hyper-Dk examples are Boston II and IV.`,
-          `CAB; there are no hyper-Dk RGP materials, only soft ones.`,
+          `Fluorosilicone acrylate. Hyper-Dk: Boston XO2 (141), Menicon Z (163), Optimum Extreme (125). Also: wettability, hardness, flexure resistance, specific gravity, UV.`,
+          `Silicone hydrogel; hyper-Dk examples are Biofinity and Air Optix. Also look for high water content and low modulus.`,
+          `PMMA; hyper-Dk examples are Boston II and IV. Also look for a high water content so the lens stays wet.`,
+          `CAB; there are no hyper-Dk RGP materials, only soft ones. Also look for lens colour and price.`,
         ],
         answer: 0,
         why: {
@@ -994,10 +994,10 @@ window.CASES.push(
         phase: 'Extended wear', topic: 'ew', type: 'mcq',
         q: `She wants to sleep in them after night shifts. "Higher infection risk if she sleeps in them? Why?" And "how would you see microcysts?"`,
         options: [
-          `Yes: closed eye means less oxygen, warmer, stagnant tears, no blink to clear debris, and a thinner, less adherent epithelium, so bacteria bind and invade. Microcysts: high magnification, retro-illumination off the iris; they show reversed illumination (lit on the side away from the light), meaning they're denser than surrounding tissue (cell debris), unlike vacuoles (unreversed, fluid).`,
+          `Yes: closed eye means less oxygen, stagnant tears and a weaker epithelium, so bacteria bind. Microcysts: high mag, retro-illumination; they show reversed illumination (debris).`,
           `No: closing the eye protects it from bacteria. Microcysts are seen with cobalt blue and fluorescein as bright green dots.`,
-          `Only with hydrogels. Microcysts are seen with direct diffuse illumination at low magnification.`,
-          `Yes, because lenses dry out overnight. Microcysts are seen with sclerotic scatter as a ring.`,
+          `Only with hydrogels; SiHys are safe overnight. Microcysts are seen with direct diffuse illumination at low magnification.`,
+          `Yes, because the lenses dry out overnight. Microcysts are seen with sclerotic scatter as a grey ring.`,
         ],
         answer: 0,
         why: {
@@ -1013,10 +1013,10 @@ window.CASES.push(
         phase: 'Complications', topic: 'complications', type: 'mcq',
         q: `"How would you manage the microcysts? What do you expect after the refit, and will she have symptoms?"`,
         options: [
-          `Higher Dk/t lens, stop EW, cut wear time. Expect a rebound: the count goes up for the first week or so as cells recover, then falls, clearing over about 1–3 months. Usually no symptoms; with large numbers, mild irritation or slight blur.`,
-          `Stop lens wear for a day; they disappear overnight once oxygen returns.`,
-          `Steroid drops for a month, because microcysts are inflammatory.`,
-          `Nothing: they're harmless and will never change.`,
+          `Higher Dk/t lens, stop EW, cut wear time. Expect the count to rise for about a week, then clear over 1–3 months. Usually no symptoms.`,
+          `Stop lens wear for a day; they disappear overnight once oxygen returns, and she can then go back to EW.`,
+          `Steroid drops for a month, because microcysts are inflammatory; she'll have pain and photophobia until they clear.`,
+          `Nothing: they're harmless and never change, and she won't notice them, so she can carry on as before.`,
         ],
         answer: 0,
         why: {
@@ -1032,10 +1032,10 @@ window.CASES.push(
         phase: 'Care', topic: 'care', type: 'mcq',
         q: `"Name some RGP solutions. Which would you give and why?"`,
         options: [
-          `Menicare Plus or Boston Simplus (one-bottle RGP MPS), Boston Advance (two-bottle), or AOSEPT Plus (peroxide, approved for RGPs). I'd give peroxide: preservative-free, no separate rub-and-rinse step, broad-spectrum; plus Menicon Progent every 2 weeks for protein if needed.`,
-          `Opti-Free PureMoist, because it's the best soft lens solution so it must be best for RGPs too.`,
-          `Saline only: RGPs don't need disinfecting.`,
-          `Tap water and a weekly enzyme tablet.`,
+          `Menicare Plus, Boston Simplus, Boston Advance, or AOSEPT Plus. I'd give peroxide: preservative-free, broad-spectrum; plus Progent every 2 weeks.`,
+          `Opti-Free PureMoist, because it's the best soft lens solution, so it must be the best for RGPs too, and Biotrue as a backup.`,
+          `Saline only, because RGPs don't absorb anything and don't need disinfecting; a weekly rub with saline is enough.`,
+          `Tap water to rinse and a weekly enzyme tablet, because RGPs only build up protein, not microbes.`,
         ],
         answer: 0,
         why: {
@@ -1071,10 +1071,10 @@ window.CASES.push(
         phase: 'Pick ONE lens', topic: 'lenschoice', type: 'mcq',
         q: `"She'll only wear them once a week. What lens and Rx?" MyDay toric: to +8.00 (0.50 steps above +6.00), cyl to -2.25, 10° axes.`,
         options: [
-          `Dailies: cheaper and safer for occasional wear, nothing to store between uses. MyDay toric: LE +6.50/-2.25 x10 as is; RE cyl capped at -2.25 with SE kept: SE +3.14 + 1.13 = +4.27 → +4.25/-2.25 x120 (x125 rounds down for an RE). Explain the RE will be a little less sharp (about -1.00 DC uncorrected).`,
-          `Monthlies, because they're cheaper per wear, kept in solution for the month between uses.`,
-          `MyDay toric RE +4.75/-2.25 x120 (keep the sphere), LE +6.50/-2.25 x10.`,
-          `MyDay toric isn't made above +6.00, so LE +6.00/-2.25 x10.`,
+          `Dailies: cheaper and safer for occasional wear. MyDay toric: LE +6.50/-2.25 x10; RE cyl capped at -2.25 with SE kept: +4.25/-2.25 x120. The RE will be a little less sharp.`,
+          `Monthlies, because they're cheaper per wear, kept in solution in the case for the month between uses and then thrown away.`,
+          `MyDay toric RE +4.75/-2.25 x120, keeping the spectacle sphere and dropping the extra cyl; LE +6.50/-2.25 x10.`,
+          `MyDay toric isn't made above +6.00, so LE +6.00/-2.25 x10 and RE +4.25/-2.25 x120.`,
         ],
         answer: 0,
         why: {
@@ -1091,10 +1091,10 @@ window.CASES.push(
         phase: 'Toric stability', topic: 'fitting', type: 'mcq',
         q: `The Biofinity XR (RE) and Biofinity toric (LE) both rotate 20° temporally. "What's your new order?"`,
         options: [
-          `RE temporal is to my left: add, x125 + 20 = x145. LE temporal is to my right: subtract, x10 − 20 = x170 (from the spectacle x13: x173 → x170 in 10° steps, or x175 in XR). Markings still sit 20° temporal.`,
-          `Temporal is always "subtract": RE x105, LE x170.`,
-          `RE subtract, LE add: RE x105, LE x30.`,
-          `Add 20 to both: RE x145, LE x30.`,
+          `RE temporal is to my left: add, x125 + 20 = x145. LE temporal is to my right: subtract, x10 − 20 = x170. Markings still sit 20° temporal.`,
+          `Temporal is always "subtract": RE x125 − 20 = x105, LE x10 − 20 = x170. Markings still sit 20° temporal.`,
+          `RE subtract, LE add: RE x125 − 20 = x105, LE x10 + 20 = x30. Markings will sit straight at 6 o'clock.`,
+          `Add 20 to both eyes: RE x145, LE x30. Markings will sit straight at 6 o'clock.`,
         ],
         answer: 0,
         why: {
@@ -1111,10 +1111,10 @@ window.CASES.push(
         phase: 'RGP option', topic: 'rgp', type: 'mcq',
         q: `"What if the cyl was much higher, say +6.00/-8.00? How would that change what you prescribe?"`,
         options: [
-          `It's beyond stock soft torics (XR stops at -5.75), so either a custom soft toric (lathe-cut, made to order) or, usually better, an RGP: work out the residual cyl from Ks, then a bitoric (SPE if corneal ≈ refractive, CPE if not). A scleral is another option if the cornea is irregular.`,
-          `Biofinity XR toric covers -8.00 DC, so nothing changes.`,
-          `Use the spherical equivalent in a sphere lens: +2.00 DS.`,
-          `Cyl that high can't be corrected with contact lenses; specs only.`,
+          `It's beyond stock soft torics (XR stops at -5.75), so a custom soft toric or, usually better, an RGP bitoric; a scleral if the cornea is irregular.`,
+          `Biofinity XR toric covers -8.00 DC in 0.50 D steps, so nothing changes except the cyl power on the order.`,
+          `Use the spherical equivalent in a sphere lens, +2.00 DS, since a soft sphere masks most of the cyl anyway.`,
+          `Cyl that high can't be corrected with contact lenses of any kind, so it would have to be specs only.`,
         ],
         answer: 0,
         why: {
@@ -1130,10 +1130,10 @@ window.CASES.push(
         phase: 'RGP design', topic: 'rgp', type: 'mcq',
         q: `"What RGP parameters are there? Monocurve or tricurve? How do you choose the diameter and optic zone?"`,
         options: [
-          `BOZR, BOZD, intermediate and peripheral curve radii and widths, total diameter, BVP, centre thickness, material, edge. Tricurve, because the cornea flattens toward the periphery: the outer curves are flatter (larger radii) to give edge lift. TD smaller than HVID (about 9.0–9.8 mm), chosen with palpebral aperture and lid position; BOZD larger than the pupil in dim light (pupil measured with a ruler or pupillometer in low light) to avoid flare.`,
-          `Only BOZR and power. Monocurve, because the cornea is spherical. TD larger than HVID so the lens rests on the sclera.`,
+          `BOZR, BOZD, peripheral radii and widths, TD, BVP, thickness, material. Tricurve, outer curves flatter for edge lift. TD under HVID (9.0–9.8 mm); BOZD over the dim-light pupil.`,
+          `Only BOZR and power. Monocurve, because the cornea is spherical. TD larger than the HVID so the lens rests on the sclera.`,
           `BOZR and diameter. Tricurve with steeper peripheral curves (smaller radii) so the edge hugs the cornea; BOZD smaller than the pupil.`,
-          `Power, water content and modulus. Monocurve; TD equal to the HVID.`,
+          `Power, water content and modulus. Monocurve; TD equal to the HVID and BOZD equal to the bright-light pupil.`,
         ],
         answer: 0,
         why: {
@@ -1149,10 +1149,10 @@ window.CASES.push(
         phase: 'RGP design', topic: 'rgp', type: 'mcq',
         q: `Corneal cyl 3.00 D, refractive cyl at the cornea -3.25. "How do you choose the back curves for a bitoric, and what tear lens do they form?"`,
         options: [
-          `Mandell–Moore for 3.00 D toricity: flat meridian 0.25 D flatter than flat K, steep meridian 0.75 D flatter than steep K. Each meridian's tear lens equals how much flatter it is: -0.25 D and -0.75 D. So add +0.25 and +0.75 to the Rx in those meridians (SAM-FAP).`,
-          `Fit both meridians exactly on K, giving a plano tear lens in each, so the BVP equals the Rx.`,
-          `Fit both meridians 0.50 D steeper than K, giving +0.50 D tear lenses, so subtract 0.50 from the power.`,
-          `Use the flat K for both meridians, giving a spherical back surface.`,
+          `Mandell–Moore for 3.00 D: flat meridian 0.25 D flatter than K, steep 0.75 D flatter. Tear lenses -0.25 and -0.75 D, so add +0.25 and +0.75 to those meridians (SAM-FAP).`,
+          `Fit both meridians exactly on K, giving a plano tear lens in each, so the BVP in each meridian equals the Rx at the cornea.`,
+          `Fit both meridians 0.50 D steeper than K, giving +0.50 D tear lenses, so subtract 0.50 D from the power in each meridian.`,
+          `Use the flat K for both meridians, giving a spherical back surface and a tear lens that neutralises the corneal cyl.`,
         ],
         answer: 0,
         why: {
