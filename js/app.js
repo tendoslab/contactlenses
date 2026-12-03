@@ -83,7 +83,7 @@
   if (!saved.star) saved.star = {};
   const isStar = (k) => !!saved.star[k];
   const starBtn = (k) => `<button type="button" class="star-btn" data-act="star" data-key="${esc(k)}" aria-pressed="${isStar(k)}" aria-label="Star this question to revisit" title="Star to revisit">${isStar(k) ? '★' : '☆'}</button>`;
-  function toggleCardStar(k) {
+  function toggleStar(k) {
     if (isStar(k)) delete saved.star[k]; else saved.star[k] = Date.now();
     persist();
     // Update in place so typed answers, scroll and open panels stay as they are.
@@ -2085,10 +2085,22 @@
     };
     const rk = new Map(rev.map((c) => [c.id, risk(c)]));
     rev.sort((a, b) => rk.get(b.id) - rk.get(a.id) || (srs.shuffle ? mix(a, b) : by(a, b)));
-    // New cards: starred first, then weak-spot decks (with Shuffle on, only once the exam is within two weeks, so
-    // topics still mix inside the weak decks); low priority always last.
-    const rank = (c) => (isLow(c.id) ? 3 : isCardStar(c.id) ? -2 : 0) + ((srs.shuffle && !cramming) || weak.has(c.deck) ? 0 : 1);
-    fresh.sort((a, b) => rank(a) - rank(b) || (srs.shuffle ? mix(a, b) : 0));
+    // New cards: starred first, low priority last, and everything else dealt evenly across the selected decks
+    // instead of one deck at a time. Each card gets a slot (its place within its deck ÷ the deck's weight, plus a
+    // small per-deck offset so decks take turns); weak-spot decks weigh 2× (3× in the last two weeks), so they come
+    // up more often without shutting the other decks out. Shuffle randomises the order inside each deck and the turns.
+    const tier = (c) => (isLow(c.id) ? 2 : isCardStar(c.id) ? 0 : 1);
+    const byDeck = new Map();
+    // Slots come from each card's place in its whole deck (seen cards included), so learning a card doesn't move
+    // the rest of its deck up and let one deck hog the front of the queue.
+    (srs.shuffle ? cards.slice().sort(mix) : cards).forEach((c) => { if (!byDeck.has(c.deck)) byDeck.set(c.deck, []); byDeck.get(c.deck).push(c); });
+    const nDecks = Math.max(1, byDeck.size), slot = new Map();
+    [...byDeck.keys()].forEach((d, k) => {
+      const w = weak.has(d) ? (cramming ? 3 : 2) : 1;
+      const off = srs.shuffle ? (parseInt(rnd(d), 36) % 1000) / 1000 : k / nDecks;
+      byDeck.get(d).forEach((c, i) => slot.set(c.id, (i + off) / w));
+    });
+    fresh.sort((a, b) => tier(a) - tier(b) || slot.get(a.id) - slot.get(b.id));
     const newLeft = limited() ? Math.max(0, srs.newPerDay - srs.day.n) : fresh.length;
     return { learn, ahead, rev, fresh: fresh.slice(0, newLeft), freshAll: fresh.length, cards };
   }
@@ -2202,10 +2214,10 @@
         <li>New cards repeat after <b>1 minute</b> and <b>10 minutes</b>, then graduate to <b>1 day</b> (Easy jumps to 4 days).</li>
         <li>After that each <b>Good</b> multiplies the gap by the card's ease (starts at 2.5×). <b>Hard</b> grows it only 1.2× and lowers the ease; <b>Easy</b> grows it more and raises the ease.</li>
         <li><b>Again</b> on a review is a lapse: the card comes back in 10 minutes, its ease drops, and its interval shrinks.</li>
-        <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first.</li>
+        <li>With an exam date set, no gap runs past the day before the exam.</li>
         <li><b>Order:</b> learning cards come back on their 1- and 10-minute timers first. New cards are then spread evenly between reviews, sized to today's plan (your daily limit, or the pace that meets every card before the exam). However many reviews pile up, at least 1 card in 5 is new (1 in 3 in the last week before the exam).</li>
         <li>Due reviews come <b>most at risk first</b>: the most overdue for their gap, then the ones you've got wrong before or found hard. In the last two weeks before the exam, cards you've struggled with get pushed up further.</li>
-        <li><b>Shuffle</b> deals new cards in a random order across every selected deck, so you mix topics instead of working through one deck at a time (weak-spot decks still come first in the last two weeks).</li>
+        <li>New cards are dealt evenly across every selected deck, so topics mix instead of running one deck at a time. Weak-spot decks come up twice as often (three times in the last two weeks). <b>Shuffle</b> randomises the order within each deck too.</li>
         <li>There's no daily cap on new cards unless you tick <b>Limit new cards a day</b>. Study as many as you like.</li>
         <li><b>Star</b> a card you want to nail (on the card, key <kbd>S</kbd>, or in Browse). Starred new cards come before all others, starred reviews jump the review queue, and <b>Cram starred</b> drills just those. Browse can show starred cards only.</li>
         <li><b>Lower priority</b>: mark a card you don't need to drill as hard (on the card while studying, key <kbd>L</kbd>, or in Browse). Its review gaps are ${LOW_MULT}× longer (still capped by the exam date), new ones come after everything else, and cramming leaves them to the end.</li>
@@ -2468,7 +2480,7 @@
       case 'restart': sim.view = 'start'; sim.count = 0; renderSim(); break;
       case 'bank-topic': bank.topic = v; renderBank(); break;
       case 'bank-mark': setResult(b.dataset.key, Number(v)); persist(); bank.open.add(b.dataset.key); renderBank(); break;
-      case 'star': ev.preventDefault(); toggleCardStar(b.dataset.key); break;
+      case 'star': ev.preventDefault(); toggleStar(b.dataset.key); break;
       case 'drill-starred': startSession(shuffled(poolSteps('starred', new Set(Object.keys(TOPICS)))), 'drill'); break;
       case 'drill-topic': startSession(shuffled(poolSteps(b.dataset.pool, new Set([v]))).slice(0, 15), 'drill'); break;
       case 'redo': startSession(sim.results.filter((r) => r.points < PTS).map((r) => ({ c: r.c, s: r.s })), 'drill'); break;
