@@ -83,7 +83,7 @@
   if (!saved.star) saved.star = {};
   const isStar = (k) => !!saved.star[k];
   const starBtn = (k) => `<button type="button" class="star-btn" data-act="star" data-key="${esc(k)}" aria-pressed="${isStar(k)}" aria-label="Star this question to revisit" title="Star to revisit">${isStar(k) ? '★' : '☆'}</button>`;
-  function toggleStar(k) {
+  function toggleCardStar(k) {
     if (isStar(k)) delete saved.star[k]; else saved.star[k] = Date.now();
     persist();
     // Update in place so typed answers, scroll and open panels stay as they are.
@@ -1987,6 +1987,9 @@
   // They come back less often (review gaps × LOW_MULT, still capped by the exam date), new ones are
   // introduced after everything else, and cramming leaves them to the end.
   if (!isMap(srs.low)) srs.low = {};
+  // Starred cards: { id: true }. Things to drill: new ones come first, due ones jump the review queue, and they
+  // can be crammed on their own. Starring and lower priority cancel each other.
+  if (!isMap(srs.star)) srs.star = {};
   const LOW_MULT = 1.6;
   // Shuffle: new cards and due reviews come in a random order (mixing topics) instead of deck order / due date.
   // The order is fixed by a seed so the queue doesn't jump around between renders; a new seed each study session.
@@ -1994,6 +1997,7 @@
   if (srs.shuffle && !srs.seed) reseed();
   const rnd = (id) => hashId(srs.seed + id);
   const isLow = (id) => !!srs.low[id];
+  const isCardStar = (id) => !!srs.star[id];
   const srsSave = () => { try { localStorage.setItem(SRS_KEY, JSON.stringify(srs)); } catch (e) { /* ignore */ } };
   const hashId = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
@@ -2069,21 +2073,46 @@
     });
     const by = (a, b) => srs.c[a.id].due - srs.c[b.id].due;
     const mix = (a, b) => (rnd(a.id) < rnd(b.id) ? -1 : 1);
-    learn.sort(by); ahead.sort(by); rev.sort(srs.shuffle ? mix : by);
-    const weak = new Set(weakDecks());
-    // Shuffled, weak-spot decks no longer go first (that would keep you in the same few topics); low priority still last.
-    const rank = (c) => (isLow(c.id) ? 2 : 0) + (srs.shuffle || weak.has(c.deck) ? 0 : 1);
+    learn.sort(by); ahead.sort(by);
+    const weak = new Set(weakDecks()), dl = daysLeft(), cramming = dl !== null && dl >= 0 && dl <= 14;
+    // Reviews: most at risk first. Risk = how far past its gap the card is (elapsed / interval, a rough stand-in for
+    // how likely it's forgotten) plus how shaky it has been (lapses, lowered ease). Within two weeks of the exam the
+    // shaky part counts double, since those are the cards most likely to let you down on the day. Low priority last.
+    const risk = (c) => {
+      const st = srs.c[c.id], ivl = Math.max(1, st.ivl), elapsed = (now - (st.due - ivl * DAY)) / DAY;
+      const shaky = st.lapses * 0.5 + Math.max(0, 2.5 - st.ease) * 2;
+      return (isLow(c.id) ? -100 : 0) + elapsed / ivl + shaky * (cramming ? 2 : 1) + (weak.has(c.deck) ? 0.25 : 0) + (isCardStar(c.id) ? 1.5 : 0);
+    };
+    const rk = new Map(rev.map((c) => [c.id, risk(c)]));
+    rev.sort((a, b) => rk.get(b.id) - rk.get(a.id) || (srs.shuffle ? mix(a, b) : by(a, b)));
+    // New cards: starred first, then weak-spot decks (with Shuffle on, only once the exam is within two weeks, so
+    // topics still mix inside the weak decks); low priority always last.
+    const rank = (c) => (isLow(c.id) ? 3 : isCardStar(c.id) ? -2 : 0) + ((srs.shuffle && !cramming) || weak.has(c.deck) ? 0 : 1);
     fresh.sort((a, b) => rank(a) - rank(b) || (srs.shuffle ? mix(a, b) : 0));
     const newLeft = limited() ? Math.max(0, srs.newPerDay - srs.day.n) : fresh.length;
     return { learn, ahead, rev, fresh: fresh.slice(0, newLeft), freshAll: fresh.length, cards };
   }
   function nextCard() {
     const q = studyQueue();
-    // Learning cards that are due come first, then reviews, mixing in a new card every few reviews, then
-    // learning cards due in the next 20 minutes (Anki's "learn ahead" limit).
+    // Learning cards that are due come first (they're on 1- and 10-minute timers). Then reviews and new cards are
+    // spread evenly through the day: new cards get the share they'd need for today's plan, never less than
+    // newFloor(), so a big review pile can't crowd out new learning. Then learning cards due in the next 20 minutes.
     if (q.learn.length) return q.learn[0];
-    if (q.rev.length && q.fresh.length) return ((srs.day.n + srs.day.r) % 4 === 3) ? q.fresh[0] : q.rev[0];
+    if (q.rev.length && q.fresh.length) return pickNew(q) ? q.fresh[0] : q.rev[0];
     return q.rev[0] || q.fresh[0] || q.ahead[0] || null;
+  }
+  // New cards still planned for today: the daily limit if set, else the exam pace (or 20 a day with no exam date).
+  function plannedNew(q) {
+    if (limited()) return q.fresh.length;
+    const dl = daysLeft(), pace = dl !== null && dl > 0 ? suggestPace() : 20;
+    return Math.min(q.fresh.length, Math.max(0, pace - srs.day.n));
+  }
+  // At least 1 in 5 cards is new while any are left; 1 in 3 in the last week before the exam (cramming).
+  const newFloor = () => { const dl = daysLeft(); return dl !== null && dl >= 0 && dl <= 7 ? 1 / 3 : 1 / 5; };
+  function pickNew(q) {
+    const n = srs.day.n, r = srs.day.r, plan = plannedNew(q);
+    const share = Math.max(newFloor(), (n + plan) / Math.max(1, n + r + plan + q.rev.length));
+    return n < share * (n + r + 1);
   }
 
   const fc = { mode: 'home', cur: null, shown: false, cram: [], cramDone: 0, q: '', adding: false, hist: [] };
@@ -2133,7 +2162,7 @@
         <div class="fc-counts"><span class="fc-n new">${q.fresh.length}<small>new</small></span><span class="fc-n learn">${q.learn.length + q.ahead.length}<small>learning</small></span><span class="fc-n rev">${q.rev.length}<small>to review</small></span></div>
         ${dueNow || q.ahead.length ? `<button class="btn primary big" data-act="fc-study">Study now</button>`
           : `<p class="muted" style="margin:0">Nothing due in these decks${nextDue ? `. Next card due ${new Date(nextDue).toDateString() === new Date().toDateString() ? 'at ' + new Date(nextDue).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : fmtDate(nextDue)}` : ''}. Learn more new cards below, or cram.</p>`}
-        <div class="row"><button class="btn" data-act="fc-cram" data-v="weak">Cram cards I've missed</button><button class="btn" data-act="fc-cram" data-v="all">Cram whole selection</button><button class="btn" data-act="fc-browse">Browse cards</button></div>
+        <div class="row"><button class="btn" data-act="fc-cram" data-v="weak">Cram cards I've missed</button><button class="btn" data-act="fc-cram" data-v="all">Cram whole selection</button>${Object.keys(srs.star).length ? `<button class="btn" data-act="fc-cram" data-v="star">Cram starred (${Object.keys(srs.star).length})</button>` : ''}<button class="btn" data-act="fc-browse">Browse cards</button></div>
         <p class="muted" style="font-size:.85rem;margin:0">Cramming runs through cards without touching their schedule. Use it the night before.</p>
       </section>
       <section class="card stack">
@@ -2173,9 +2202,12 @@
         <li>New cards repeat after <b>1 minute</b> and <b>10 minutes</b>, then graduate to <b>1 day</b> (Easy jumps to 4 days).</li>
         <li>After that each <b>Good</b> multiplies the gap by the card's ease (starts at 2.5×). <b>Hard</b> grows it only 1.2× and lowers the ease; <b>Easy</b> grows it more and raises the ease.</li>
         <li><b>Again</b> on a review is a lapse: the card comes back in 10 minutes, its ease drops, and its interval shrinks.</li>
-        <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first, unless <b>Shuffle</b> is on.</li>
-        <li><b>Shuffle</b> deals new cards and due reviews in a random order across every selected deck, so you mix topics instead of working through one deck at a time. Learning cards still come back on their 1- and 10-minute timers.</li>
-        <li>There's no daily cap on new cards unless you tick <b>Limit new cards a day</b>. Study as many as you like; new cards are mixed in between reviews.</li>
+        <li>With an exam date set, no gap runs past the day before the exam. Weak-spot decks feed new cards first.</li>
+        <li><b>Order:</b> learning cards come back on their 1- and 10-minute timers first. New cards are then spread evenly between reviews, sized to today's plan (your daily limit, or the pace that meets every card before the exam). However many reviews pile up, at least 1 card in 5 is new (1 in 3 in the last week before the exam).</li>
+        <li>Due reviews come <b>most at risk first</b>: the most overdue for their gap, then the ones you've got wrong before or found hard. In the last two weeks before the exam, cards you've struggled with get pushed up further.</li>
+        <li><b>Shuffle</b> deals new cards in a random order across every selected deck, so you mix topics instead of working through one deck at a time (weak-spot decks still come first in the last two weeks).</li>
+        <li>There's no daily cap on new cards unless you tick <b>Limit new cards a day</b>. Study as many as you like.</li>
+        <li><b>Star</b> a card you want to nail (on the card, key <kbd>S</kbd>, or in Browse). Starred new cards come before all others, starred reviews jump the review queue, and <b>Cram starred</b> drills just those. Browse can show starred cards only.</li>
         <li><b>Lower priority</b>: mark a card you don't need to drill as hard (on the card while studying, key <kbd>L</kbd>, or in Browse). Its review gaps are ${LOW_MULT}× longer (still capped by the exam date), new ones come after everything else, and cramming leaves them to the end.</li>
         <li>Keys: <kbd>Space</kbd> to flip, then <kbd>1</kbd> Again, <kbd>2</kbd> Hard, <kbd>3</kbd> Good (or <kbd>Space</kbd>), <kbd>4</kbd> Easy. <kbd>Z</kbd> or <kbd>Backspace</kbd> goes back a card and undoes its grade.</li>
         <li>Progress is saved in this browser only. <button class="linkbtn" data-act="fc-reset">Reset all card progress</button></li>
@@ -2209,6 +2241,7 @@
         <div class="row" style="gap:.5rem">${backBtn()}<button class="btn" data-act="fc-home">End session</button></div></div>
       <article class="card fcard">
         <div class="row" style="gap:.4rem">${deckPill(c.deck)}${st && st.lapses ? `<span class="pill warn">missed ${st.lapses}×</span>` : ''}
+          <button class="linkbtn fc-star-btn" data-act="fc-star" data-v="${c.id}" aria-pressed="${isCardStar(c.id)}" title="Starred cards come first and can be crammed on their own. Key: S">${isCardStar(c.id) ? '★ Starred' : '☆ Star'}</button>
           <button class="linkbtn fc-low-btn" data-act="fc-low" data-v="${c.id}" aria-pressed="${isLow(c.id)}" title="Lower-priority cards come back less often. Key: L">${isLow(c.id) ? '↓ Lower priority (undo)' : 'Mark lower priority'}</button></div>
         <div class="fc-front">${c.f}</div>
         ${fc.shown ? `<hr><div class="fc-back">${c.b}</div>${note ? `<p class="muted" style="font-size:.85rem;margin:.8rem 0 0"><button class="linkbtn" data-act="notes-go" data-v="${note.id}">Read the notes: ${esc(note.title)}</button></p>` : ''}` : ''}
@@ -2235,6 +2268,7 @@
   function startCram(kind, decks) {
     const sel = decks || selDecks();
     let pool = allCards().filter((c) => sel.has(c.deck));
+    if (kind === 'star') pool = pool.filter((c) => isCardStar(c.id));
     if (kind === 'weak') {
       const weak = pool.filter((c) => { const st = srs.c[c.id]; return st && (st.lapses > 0 || st.ease < 2.5 || st.s !== 'review'); });
       pool = weak.length ? weak : pool;
@@ -2252,7 +2286,7 @@
     }
     view.innerHTML = `<div class="fade fc-study">
       <div class="row" style="justify-content:space-between;margin-bottom:.8rem"><span class="pill accent">Cram · ${fc.cramDone} done · ${fc.cram.length} left</span><div class="row" style="gap:.5rem">${backBtn()}<button class="btn" data-act="fc-home">Stop cramming</button></div></div>
-      <article class="card fcard"><div class="row" style="gap:.4rem">${deckPill(c.deck)}</div><div class="fc-front">${c.f}</div>
+      <article class="card fcard"><div class="row" style="gap:.4rem">${deckPill(c.deck)}<button class="linkbtn fc-star-btn" data-act="fc-star" data-v="${c.id}" aria-pressed="${isCardStar(c.id)}" title="Starred cards come first and can be crammed on their own. Key: S">${isCardStar(c.id) ? '★ Starred' : '☆ Star'}</button></div><div class="fc-front">${c.f}</div>
         ${fc.shown ? `<hr><div class="fc-back">${c.b}</div>` : ''}</article>
       ${fc.shown ? `<div class="fc-grade two"><button class="btn fc-g bad" data-act="fc-cram-grade" data-v="0">Missed it<small>again soon</small><kbd>1</kbd></button><button class="btn fc-g good" data-act="fc-cram-grade" data-v="1">Got it<small>next card</small><kbd>3</kbd></button></div>`
         : '<button class="btn primary big" data-act="fc-show" style="margin-top:1rem">Show answer <kbd>Space</kbd></button>'}
@@ -2267,14 +2301,14 @@
   function renderBrowse() {
     const sel = selDecks(), q = fc.q.trim().toLowerCase();
     const strip = (h) => h.replace(/<[^>]+>/g, ' ').toLowerCase();
-    const list = allCards().filter((c) => sel.has(c.deck) && (!q || strip(c.f + ' ' + c.b).includes(q)));
+    const list = allCards().filter((c) => sel.has(c.deck) && (!fc.starOnly || isCardStar(c.id)) && (!q || strip(c.f + ' ' + c.b).includes(q)));
     const stateTxt = (st) => (!st ? '<span class="pill">New</span>' : st.s !== 'review' ? '<span class="pill warn">Learning</span>'
       : `<span class="pill ${st.ivl >= 4 ? 'good' : 'warn'}">${st.ivl}d · due ${fmtDate(st.due)}</span>`);
     view.innerHTML = `<div class="fade">
       <div class="row" style="justify-content:space-between;margin-bottom:1rem"><h1 style="font-size:1.6rem">Browse cards</h1><button class="btn" data-act="fc-home">Back</button></div>
-      <div class="toolbar"><input type="search" id="fc-q" placeholder="Search the selected decks" value="${esc(fc.q)}" aria-label="Search cards" style="max-width:24rem"><span class="muted">${list.length} cards${list.some((c) => isLow(c.id)) ? `, ${list.filter((c) => isLow(c.id)).length} lower priority` : ''}</span></div>
-      <div class="stack">${list.map((c) => `<details class="qitem"><summary><span>${c.f}</span><span class="row" style="gap:.3rem">${deckPill(c.deck)}${isLow(c.id) ? '<span class="pill">low priority</span>' : ''}${stateTxt(srs.c[c.id])}</span></summary>
-        <div class="model" style="margin-top:.6rem">${c.b}</div><p class="row" style="margin:.5rem 0 0;gap:1rem"><button class="linkbtn" data-act="fc-low" data-v="${c.id}" aria-pressed="${isLow(c.id)}">${isLow(c.id) ? 'Back to normal priority' : 'Mark lower priority'}</button>${c.own ? `<button class="linkbtn" data-act="fc-del" data-v="${c.id}">Delete this card</button>` : ''}</p></details>`).join('')}</div>
+      <div class="toolbar"><input type="search" id="fc-q" placeholder="Search the selected decks" value="${esc(fc.q)}" aria-label="Search cards" style="max-width:24rem"><label class="row" style="gap:.4rem"><input type="checkbox" id="fc-staronly" ${fc.starOnly ? 'checked' : ''}> Starred only</label><span class="muted">${list.length} cards${list.some((c) => isLow(c.id)) ? `, ${list.filter((c) => isLow(c.id)).length} lower priority` : ''}</span></div>
+      <div class="stack">${list.map((c) => `<details class="qitem"><summary><span>${c.f}</span><span class="row" style="gap:.3rem">${deckPill(c.deck)}${isCardStar(c.id) ? '<span class="pill accent">★ starred</span>' : ''}${isLow(c.id) ? '<span class="pill">low priority</span>' : ''}${stateTxt(srs.c[c.id])}</span></summary>
+        <div class="model" style="margin-top:.6rem">${c.b}</div><p class="row" style="margin:.5rem 0 0;gap:1rem"><button class="linkbtn" data-act="fc-star" data-v="${c.id}" aria-pressed="${isCardStar(c.id)}">${isCardStar(c.id) ? 'Unstar' : '☆ Star this card'}</button><button class="linkbtn" data-act="fc-low" data-v="${c.id}" aria-pressed="${isLow(c.id)}">${isLow(c.id) ? 'Back to normal priority' : 'Mark lower priority'}</button>${c.own ? `<button class="linkbtn" data-act="fc-del" data-v="${c.id}">Delete this card</button>` : ''}</p></details>`).join('')}</div>
     </div>`;
   }
   function navBadge() {
@@ -2294,6 +2328,8 @@
     if (ev.target.closest && ev.target.closest('input, textarea, select')) return;
     const study = fc.mode === 'study';
     if (study && fc.cur && (ev.key === 'l' || ev.key === 'L')) { ev.preventDefault(); toggleLow(fc.cur.id); return; }
+    const curId = study ? fc.cur && fc.cur.id : fc.cram[0];
+    if (curId && (ev.key === 's' || ev.key === 'S')) { ev.preventDefault(); toggleCardStar(curId); return; }
     if (ev.key === 'z' || ev.key === 'Z' || ev.key === 'Backspace') { ev.preventDefault(); fcBack(); return; }
     if (!fc.shown) { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); fc.shown = true; study ? renderStudy() : renderCram(); } return; }
     if (study && /^[1-4]$/.test(ev.key)) { ev.preventDefault(); fcGrade(Number(ev.key)); }
@@ -2302,7 +2338,11 @@
     else if (!study && (ev.key === '3' || ev.key === ' ' || ev.key === 'Enter')) { ev.preventDefault(); cramGrade(true); }
   });
   function toggleLow(id) {
-    if (srs.low[id]) delete srs.low[id]; else srs.low[id] = true;
+    if (srs.low[id]) delete srs.low[id]; else { srs.low[id] = true; delete srs.star[id]; }
+    srsSave(); renderCards();
+  }
+  function toggleCardStar(id) {
+    if (srs.star[id]) delete srs.star[id]; else { srs.star[id] = true; delete srs.low[id]; }
     srsSave(); renderCards();
   }
   function fcAct(act, v, b) {
@@ -2310,10 +2350,10 @@
       case 'fc-study': fcGoStudy(); return true;
       case 'fc-show': fc.shown = true; fc.mode === 'cram' ? renderCram() : renderStudy(); return true;
       case 'fc-grade': fcGrade(Number(v)); return true;
-      case 'fc-low': {
+      case 'fc-low': case 'fc-star': {
         // Browse re-renders the whole list, so keep the toggled card open.
-        const open = b && b.closest('details'); toggleLow(v);
-        if (open) { const d = [...document.querySelectorAll('#view details.qitem')].find((x) => x.querySelector(`[data-act="fc-low"][data-v="${v}"]`)); if (d) d.open = true; }
+        const open = b && b.closest('details'); (act === 'fc-low' ? toggleLow : toggleCardStar)(v);
+        if (open) { const d = [...document.querySelectorAll('#view details.qitem')].find((x) => x.querySelector(`[data-act="${act}"][data-v="${v}"]`)); if (d) d.open = true; }
         return true;
       }
       case 'fc-home': fc.mode = 'home'; fc.cur = null; fc.hist = []; renderCards(); return true;
@@ -2335,7 +2375,7 @@
         const s = selDecks(); s.add('mine'); srs.decks = [...s];
         srsSave(); fc.adding = false; renderCards(); navBadge(); return true;
       }
-      case 'fc-del': if (confirm('Delete this card?')) { srs.mine = srs.mine.filter((m) => m.id !== v); delete srs.c[v]; delete srs.low[v]; srsSave(); renderCards(); } return true;
+      case 'fc-del': if (confirm('Delete this card?')) { srs.mine = srs.mine.filter((m) => m.id !== v); delete srs.c[v]; delete srs.low[v]; delete srs.star[v]; srsSave(); renderCards(); } return true;
       case 'fc-reset': if (confirm('Reset every card back to new? Your own cards and exam date are kept.')) { srs.c = {}; srs.day = { d: today(), n: 0, r: 0 }; srsSave(); renderCards(); navBadge(); } return true;
       case 'notes-go': {
         const go = () => { const el = document.getElementById('note-' + v); if (el) el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); };
@@ -2353,6 +2393,7 @@
   document.addEventListener('change', (ev) => {
     const id = ev.target.id;
     if (id === 'srs-exam') { srs.exam = ev.target.value; srsSave(); renderCards(); }
+    else if (id === 'fc-staronly') { fc.starOnly = ev.target.checked; renderBrowse(); }
     else if (id === 'srs-shuffle') { srs.shuffle = ev.target.checked; if (srs.shuffle) reseed(); srsSave(); renderCards(); }
     else if (id === 'srs-limit') { srs.newPerDay = ev.target.checked ? Math.max(1, Math.min(500, suggestPace())) : null; srsSave(); renderCards(); navBadge(); }
     else if (id === 'srs-new') { srs.newPerDay = Math.max(0, Math.min(500, Math.round(Number(ev.target.value) || 0))); srsSave(); renderCards(); navBadge(); }
@@ -2427,7 +2468,7 @@
       case 'restart': sim.view = 'start'; sim.count = 0; renderSim(); break;
       case 'bank-topic': bank.topic = v; renderBank(); break;
       case 'bank-mark': setResult(b.dataset.key, Number(v)); persist(); bank.open.add(b.dataset.key); renderBank(); break;
-      case 'star': ev.preventDefault(); toggleStar(b.dataset.key); break;
+      case 'star': ev.preventDefault(); toggleCardStar(b.dataset.key); break;
       case 'drill-starred': startSession(shuffled(poolSteps('starred', new Set(Object.keys(TOPICS)))), 'drill'); break;
       case 'drill-topic': startSession(shuffled(poolSteps(b.dataset.pool, new Set([v]))).slice(0, 15), 'drill'); break;
       case 'redo': startSession(sim.results.filter((r) => r.points < PTS).map((r) => ({ c: r.c, s: r.s })), 'drill'); break;
