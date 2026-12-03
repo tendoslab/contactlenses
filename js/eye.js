@@ -481,7 +481,7 @@
     if (s.haze > 0) findings.push(`<li><i class="lg haze"></i><span><b>Haze ${Math.round(s.haze * 100)}%</b>: ${s.n['']} of ${s.total} questions not tried yet.</span></li>`);
     if (s.n.wrong + s.n.part) findings.push(`<li><i class="lg stain"></i><span><b>${s.n.wrong} wrong, ${s.n.part} partly right</b> right now${s.tried ? ` (${Math.round(s.red * 100)}% of what you've tried)` : ''}.</span></li>`);
     if (s.neo) findings.push(`<li><i class="lg neo"></i><span><b>New vessels</b>: untouched for ${s.stale} days with mistakes still in it.</span></li>`);
-    if (s.cards) findings.push(`<li><i class="lg card"></i><span><b>${s.learned} of ${s.cards}</b> flashcards in "${L.esc((typeof CARD_DECKS !== 'undefined' && CARD_DECKS[DECK[t]]?.name) || DECK[t])}" have graduated.</span></li>`);
+    if (s.cards) findings.push(`<li><i class="lg cardsq"></i><span><b>${s.learned} of ${s.cards}</b> flashcards in "${L.esc((typeof CARD_DECKS !== 'undefined' && CARD_DECKS[DECK[t]]?.name) || DECK[t])}" have graduated.</span></li>`);
     if (!findings.length) findings.push('<li><i class="lg spark"></i><span>No signs. Everything tried is right.</span></li>');
     const toNext = s.grade > 0 ? [85, 65, 45, 25][s.grade - 1] - s.health : 0;
     return `<section class="card eye-sector stack" aria-labelledby="sec-h" style="--h:${L.TOPIC_HUE[t] ?? 225}">
