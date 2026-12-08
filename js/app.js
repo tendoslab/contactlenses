@@ -243,7 +243,7 @@
 
   function prepStep() {
     const st = curStep();
-    sim.picked = new Set(); sim.last = null; sim.revealed = false; sim.draft = {};
+    sim.picked = new Set(); sim.last = null; sim.revealed = false; sim.draft = {}; sim.shown = !saved.thinkFirst;
     if (!st) { sim.perm = null; return; }
     if (st.type === 'mcq' || st.type === 'multi') sim.perm = shuffled(range(st.options.length));
     else if (st.type === 'match') sim.perm = st.rows.map((r) => shuffled(range(r.options.length)));
@@ -374,6 +374,14 @@
               <button data-act="mode" data-v="cases" aria-pressed="${isCases}">Full cases<small>exam style</small></button>
               <button data-act="mode" data-v="drill" aria-pressed="${!isCases}">Topic drill<small>mixed questions</small></button>
             </div>
+          </div>
+          <div>
+            <p class="label">Answer options</p>
+            <div class="seg" style="grid-template-columns:1fr 1fr">
+              <button data-act="think-first" data-v="0" aria-pressed="${!saved.thinkFirst}">Show options<small>straight away</small></button>
+              <button data-act="think-first" data-v="1" aria-pressed="${!!saved.thinkFirst}">Think first<small>options hidden</small></button>
+            </div>
+            <p class="muted" style="font-size:.88rem;margin:.45rem 0 0">${saved.thinkFirst ? 'Choices stay hidden until you tap to show them, so you answer from memory first as you would in the oral.' : 'Choices show as soon as the question appears.'}</p>
           </div>
           <div>
             <p class="label">Sources <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· tap to tick or untick</span></p>
@@ -509,7 +517,14 @@
   function viewQuestion() {
     const it = cur(), c = it.c, st = curStep();
     let body = '';
-    if (st.type === 'mcq' || st.type === 'multi') {
+    if (!sim.shown && (st.type === 'mcq' || st.type === 'multi' || st.type === 'match')) {
+      body = `<div class="think-first">
+        <p class="label">Think first</p>
+        <p class="muted" style="margin:.2rem 0 .8rem">Answer out loud as you would to the examiner, or jot it down, before you see the choices.</p>
+        <label class="field"><span class="label">Your answer (optional notes)</span><textarea id="think-notes" placeholder="What would you say?"></textarea></label>
+        <button class="btn primary" data-act="show-options" style="margin-top:.8rem">Show the options</button>
+      </div>`;
+    } else if (st.type === 'mcq' || st.type === 'multi') {
       const multi = st.type === 'multi';
       body = `<div class="opts" role="${multi ? 'group' : 'radiogroup'}">${sim.perm.map((oi) => `
         <button class="opt ${multi ? 'box' : ''}" data-act="pick" data-v="${oi}" aria-pressed="${sim.picked.has(oi)}"><span class="dot" aria-hidden="true"></span><span>${esc(st.options[oi])}</span></button>`).join('')}</div>
@@ -529,6 +544,8 @@
           <div class="row"><button class="btn" data-act="self" data-v="10">Nailed it</button><button class="btn" data-act="self" data-v="5">Partly</button><button class="btn" data-act="self" data-v="0">Missed it</button></div>`
         : '<button class="btn primary" data-act="reveal">Reveal model answer</button>'}`;
     }
+    const notes = sim.shown && sim.draft && sim.draft['think-notes'] && sim.draft['think-notes'].trim();
+    if (notes) body = `<div class="model" style="margin-bottom:1rem"><p class="label">What you said first</p><p style="margin:0;white-space:pre-wrap">${esc(notes)}</p></div>${body}`;
     return `${progressBar()}<div class="qlayout">${recordPanel(c, st)}
       <section class="card qcard"><div class="qhead"><h2>${esc(st.q)}</h2>${starBtn(stepKey(c, it.s))}</div>${body}</section></div>`;
   }
@@ -2527,6 +2544,8 @@
       }
       case 'submit': submit(); break;
       case 'reveal': sim.revealed = true; renderSim(); break;
+      case 'show-options': { const t = document.getElementById('think-notes'); if (t) sim.draft['think-notes'] = t.value; sim.shown = true; renderSim(); break; }
+      case 'think-first': saved.thinkFirst = v === '1'; persist(); renderSim(); break;
       case 'self': selfMark(Number(v)); break;
       case 'next': next(); break;
       case 'quit': sim.view = sim.results.length ? 'end' : 'start'; renderSim(); break;
@@ -2584,7 +2603,7 @@
     if (!id || !('value' in el)) return;
     if (KEEP.test(id)) { fields[id] = el.value; try { localStorage.setItem(FIELDS_KEY, JSON.stringify(fields)); } catch (e) { /* ignore */ } }
     else if (id.startsWith('d-')) lab.typed[id.slice(2)] = el.value;
-    else if (!/^#(mon|eye)$/.test(location.hash) && sim.view === 'question' && /^(rx-|m-|open-notes$)/.test(id)) sim.draft[id] = el.value;
+    else if (!/^#(mon|eye)$/.test(location.hash) && sim.view === 'question' && /^(rx-|m-|open-notes$|think-notes$)/.test(id)) sim.draft[id] = el.value;
   }
   document.addEventListener('input', (ev) => {
     remember(ev.target);
