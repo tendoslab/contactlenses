@@ -178,10 +178,11 @@
   // 2019 orals: the examiner question lists in "5th-Year-CL-Orals.pdf" (Michael, Judy, Lily, Eric).
   // Undated orals: real examiner questions with no year (Lily's commonly-asked list, Narelle's orals list
   // and "CL ORALS QUESTIONS.pdf"). Study docs, the practice doc, slides and the
-  // past-paper booklet stay under notes.
-  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2023', '2023 orals'], ['2022', '2022 orals'], ['2019', '2019 orals'], ['undated', 'Orals, undated'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted']];
+  // past-paper booklet stay under notes. Q&A doc: the open practice questions from CL_Orals_QnA.docx
+  // (cases-qna.js); left unticked at first so they don't swamp the multiple-choice cases. "Q&A doc only" picks them alone.
+  const SOURCES = [['2026', '2026 orals'], ['2025', '2025 orals'], ['2023', '2023 orals'], ['2022', '2022 orals'], ['2019', '2019 orals'], ['undated', 'Orals, undated'], ['notes', 'Notes, practice doc & slides'], ['pred', 'Predicted'], ['qna', 'Q&A doc']];
   const UNDATED = /^(Orals notes|Orals Qs|Lily ·)/;
-  const sourceOf = (c) => (c.source.startsWith('Predicted') ? 'pred' : /^20\d\d/.test(c.source) ? c.source.slice(0, 4) : UNDATED.test(c.source) ? 'undated' : 'notes');
+  const sourceOf = (c) => (c.source.startsWith('Q&A doc') ? 'qna' : c.source.startsWith('Predicted') ? 'pred' : /^20\d\d/.test(c.source) ? c.source.slice(0, 4) : UNDATED.test(c.source) ? 'undated' : 'notes');
   const allSources = () => sim.sources.size === SOURCES.length;
   const casePasses = (c) => sim.sources.has(sourceOf(c));
   // Pools, by your last result on each question. A case is "not tried" until you answer any of it,
@@ -387,7 +388,7 @@
             <p class="label">Sources <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· tap to tick or untick</span></p>
             <div class="row" style="gap:.4rem">
               ${SOURCES.map(([s, label]) => { const n = CASES.filter((c) => sourceOf(c) === s).length; return `<button class="chip src-chip" data-act="source" data-v="${s}" aria-pressed="${sim.sources.has(s)}"><span class="tick" aria-hidden="true">${sim.sources.has(s) ? '✓' : ''}</span>${label} <small>${n}</small></button>`; }).join('')}
-              <button class="chip" data-act="source-all" ${allSources() ? 'disabled' : ''}>All</button><button class="chip" data-act="source-none" ${sim.sources.size ? '' : 'disabled'}>None</button>
+              <button class="chip" data-act="source-qna" ${sim.sources.size === 1 && sim.sources.has('qna') ? 'disabled' : ''}>Q&amp;A doc only</button><button class="chip" data-act="source-all" ${allSources() ? 'disabled' : ''}>All</button><button class="chip" data-act="source-none" ${sim.sources.size ? '' : 'disabled'}>None</button>
             </div>
           </div>
           <div>
@@ -1385,7 +1386,7 @@
   // and a case you've already got fully right today last. Your last few cases are put back a step.
   function huntCase(w) {
     const m = mon();
-    const xs = CASES.filter((c) => inPool(w, c) && c.steps.length);
+    const xs = CASES.filter((c) => inPool(w, c) && c.steps.length && sourceOf(c) !== 'qna');
     if (!xs.length) return null;
     const rank = (c) => {
       const ks = c.steps.map((_, s) => stepKey(c, s));
@@ -2526,6 +2527,7 @@
       case 'all-cats': (sim.mode === 'cases' ? Object.keys(CATS) : Object.keys(TOPICS)).forEach((k) => (sim.mode === 'cases' ? sim.cats : sim.topics).add(k)); sim.count = 0; renderSim(); break;
       case 'no-cats': (sim.mode === 'cases' ? sim.cats : sim.topics).clear(); sim.count = 0; renderSim(); break;
       case 'mode': sim.mode = v; sim.pool = 'all'; sim.count = 0; renderSim(); break;
+      case 'source-qna': sim.sources = new Set(['qna']); sim.count = 0; renderSim(); break;
       case 'source': sim.sources.has(v) ? sim.sources.delete(v) : sim.sources.add(v); sim.count = 0; renderSim(); break;
       case 'source-all': SOURCES.forEach(([k]) => sim.sources.add(k)); sim.count = 0; renderSim(); break;
       case 'source-none': sim.sources.clear(); sim.count = 0; renderSim(); break;
