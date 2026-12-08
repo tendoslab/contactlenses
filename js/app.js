@@ -500,7 +500,7 @@
       label = `Question ${sim.i + 1} of ${sim.items.length} · ${esc(it.c.title)}`;
       frac = sim.i / sim.items.length;
     }
-    return `<div class="row" style="justify-content:space-between"><span class="label">${label}</span><button class="chip" data-act="quit">End session</button></div>
+    return `<div class="row" style="justify-content:space-between"><span class="label">${label}</span><div class="row" style="gap:.4rem"><button class="chip" data-act="think-toggle" aria-pressed="${!!saved.thinkFirst}" title="Hide the answer options until you tap to show them">Think first: ${saved.thinkFirst ? 'on' : 'off'}</button><button class="chip" data-act="quit">End session</button></div></div>
       <div class="progress" aria-hidden="true"><i style="width:${(frac * 100).toFixed(1)}%"></i></div>`;
   }
 
@@ -2546,6 +2546,7 @@
       case 'reveal': sim.revealed = true; renderSim(); break;
       case 'show-options': { const t = document.getElementById('think-notes'); if (t) sim.draft['think-notes'] = t.value; sim.shown = true; renderSim(); break; }
       case 'think-first': saved.thinkFirst = v === '1'; persist(); renderSim(); break;
+      case 'think-toggle': saved.thinkFirst = !saved.thinkFirst; persist(); if (sim.view === 'question') sim.shown = !saved.thinkFirst; renderSim(); break;
       case 'self': selfMark(Number(v)); break;
       case 'next': next(); break;
       case 'quit': sim.view = sim.results.length ? 'end' : 'start'; renderSim(); break;
